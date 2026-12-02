@@ -137,7 +137,7 @@ function PeriodForm({
           hint="Vacío: no vence."
         />
       </div>
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-start gap-4">
         <PriceField
           idPrefix="period"
           price={period.price_without_vat}
@@ -154,9 +154,10 @@ function PeriodForm({
           defaultValue={formatDecimal(prefill ?? period.cost_without_vat)}
           hint={prefill !== null ? "Costo de sus licencias." : undefined}
         />
-        <p className="flex min-h-12 flex-col justify-center">
-          <span className="text-small">Ganancia</span>
-          <span className="font-medium tabular-nums">
+        {/* Like a field: the figure lines up with the boxes. */}
+        <p className="flex flex-col gap-1.5">
+          <span className="font-medium">Ganancia</span>
+          <span className="flex min-h-12 items-center font-medium tabular-nums">
             {formatSignedCents(
               profitCents(period.price_without_vat, period.cost_without_vat),
             )}

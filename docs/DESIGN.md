@@ -200,6 +200,8 @@ El sitio y el panel usan los mismos controles, en `src/components/form/controls.
 | `FormField`, `SelectField`, `CheckboxField` | El campo completo (etiqueta, control, ayuda y error) para el caso común. Se usan antes que los átomos sueltos |
 | `ActionForm` | Formulario del panel con su botón y su mensaje. Si la acción responde con un error, los campos conservan lo escrito |
 
+**Campos en la misma fila:** las cajas empiezan a la misma altura. La fila se alinea por arriba (`items-start`, o la grilla sin `items-end`), porque una ayuda o un error bajo un solo campo lo sube si se alinea por abajo; y ninguna etiqueta pasa a dos líneas: si no cabe, menos columnas. `e2e/alineacion.spec.ts` lo mide en todas las pantallas del panel.
+
 La muestra de cada pieza, en todos sus estados, está en `/dev/ui`.
 
 ## 8. Movimiento

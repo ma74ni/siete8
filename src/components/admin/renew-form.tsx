@@ -54,7 +54,7 @@ export function RenewFields({
           defaultValue={next.ends_on}
         />
       </div>
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-start gap-4">
         <PriceField
           idPrefix={key}
           price={next.price_without_vat}
