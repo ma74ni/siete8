@@ -8,6 +8,7 @@ import { adminPaths } from "@/lib/admin-paths";
 import { todayInQuito } from "@/lib/days";
 import { getClientCatalog, getClientForAdmin } from "@/server/admin-clients";
 import { addClientService } from "@/server/admin-client-services-actions";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13 (Clientes, Agregar servicio).
 
@@ -17,9 +18,10 @@ export default async function NewClientServicePage({
 }: PageProps<"/admin/clientes/[id]/servicios/nuevo">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const [client, catalog] = await Promise.all([
+  const [client, catalog, { vat }] = await Promise.all([
     getClientForAdmin(id),
     getClientCatalog(),
+    getSiteSettings(),
   ]);
   if (!client) notFound();
   const record = adminPaths.client(client.id);
@@ -36,7 +38,11 @@ export default async function NewClientServicePage({
         cancelHref={record}
       >
         <input type="hidden" name="client_id" value={client.id} />
-        <ClientServiceFields catalog={catalog} today={todayInQuito()} />
+        <ClientServiceFields
+          catalog={catalog}
+          vat={vat}
+          today={todayInQuito()}
+        />
       </ActionForm>
     </FormPage>
   );

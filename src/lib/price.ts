@@ -54,3 +54,8 @@ export function formatPriceWithVat(
 ): string {
   return formatCents(priceWithVatCents(priceWithoutVat, vatRate));
 }
+
+/** A rate as the percentage typed in the panel: 0.15 → "15", 0.125 → "12,5". */
+export function formatPercent(rate: number): string {
+  return String(Math.round(rate * 10_000) / 100).replace(".", ",");
+}

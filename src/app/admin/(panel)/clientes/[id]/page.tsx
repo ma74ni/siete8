@@ -216,7 +216,7 @@ function ServicesTable({
           },
         },
         {
-          header: "Precio con IVA",
+          header: "Precio",
           numeric: true,
           cell: (service) => {
             const current = service.client_service_period[0];

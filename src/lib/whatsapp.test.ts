@@ -30,23 +30,40 @@ describe("prefilled messages (COPY §2)", () => {
     );
   });
 
-  it("signature plan row, with the price including VAT", () => {
+  it("signature plan row, with the final price while VAT is not charged", () => {
+    expect(
+      signaturePlanMessage({
+        holder: "natural",
+        validity: "1 año",
+        priceWithoutVat: 20.69,
+        vatRate: 0,
+        chargesVat: false,
+      }),
+    ).toBe(
+      "Hola, vengo del sitio de Siete8. Quiero una firma electrónica de persona natural con vigencia de 1 año ($20,69).",
+    );
+  });
+
+  it("never says VAT while the switch is off, whatever the plan's rate", () => {
     expect(
       signaturePlanMessage({
         holder: "natural",
         validity: "1 año",
         priceWithoutVat: 17.99,
         vatRate: 0.15,
+        chargesVat: false,
       }),
-    ).toBe(
-      "Hola, vengo del sitio de Siete8. Quiero una firma electrónica de persona natural con vigencia de 1 año ($20,69 con IVA).",
-    );
+    ).not.toContain("IVA");
+  });
+
+  it("signature plan row, saying the price includes VAT when it is charged", () => {
     expect(
       signaturePlanMessage({
         holder: "legal_entity",
         validity: "2 años",
         priceWithoutVat: 29.99,
         vatRate: 0.15,
+        chargesVat: true,
       }),
     ).toBe(
       "Hola, vengo del sitio de Siete8. Quiero una firma electrónica de representante legal con vigencia de 2 años ($34,49 con IVA).",
@@ -62,12 +79,9 @@ describe("whatsappUrl", () => {
   });
 
   it("encodes accents, $ and parentheses", () => {
-    const url = whatsappUrl(
-      "Firma electrónica ($8,04 con IVA)",
-      "593967155626",
-    );
+    const url = whatsappUrl("Firma electrónica ($8,04)", "593967155626");
     expect(url).toBe(
-      "https://wa.me/593967155626?text=Firma%20electr%C3%B3nica%20(%248%2C04%20con%20IVA)",
+      "https://wa.me/593967155626?text=Firma%20electr%C3%B3nica%20(%248%2C04)",
     );
   });
 });

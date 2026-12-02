@@ -166,7 +166,7 @@ export default async function TodayPage() {
               cell: (proforma) => proforma.service?.name ?? "—",
             },
             {
-              header: "Precio con IVA",
+              header: "Precio",
               numeric: true,
               cell: (proforma) =>
                 formatCents(

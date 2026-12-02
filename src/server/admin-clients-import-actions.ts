@@ -6,9 +6,11 @@ import { formValues } from "@/lib/admin-forms";
 import { buildImport, type ImportState } from "@/lib/client-import";
 import { parseCsv } from "@/lib/csv";
 import { todayInQuito } from "@/lib/days";
+import { currentVatRate } from "@/lib/site-settings";
 import { importClients, refreshClients } from "@/server/admin-client-helpers";
 import { getClientCatalog, getExistingTaxIds } from "@/server/admin-clients";
 import { requireAdmin } from "@/server/auth";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Panel import of clients from a CSV (RF-CRM-07). Texts from docs/COPY.md §13.
 
@@ -33,11 +35,18 @@ export async function importClientsCsv(
     };
   }
 
-  const [catalog, existing] = await Promise.all([
+  const [catalog, existing, settings] = await Promise.all([
     getClientCatalog(),
     getExistingTaxIds(),
+    getSiteSettings(),
   ]);
-  const result = buildImport(parseCsv(csv), catalog, existing, todayInQuito());
+  const result = buildImport(
+    parseCsv(csv),
+    catalog,
+    existing,
+    todayInQuito(),
+    currentVatRate(settings),
+  );
   if (result.errors.length > 0) {
     return {
       status: "error",

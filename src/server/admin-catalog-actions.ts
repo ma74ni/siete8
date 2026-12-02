@@ -18,7 +18,9 @@ import {
   parse,
   refreshSite,
 } from "@/server/admin-action-helpers";
+import { currentVatRate } from "@/lib/site-settings";
 import { requireAdmin } from "@/server/auth";
+import { getSiteSettings } from "@/server/site-settings";
 import { createSessionClient } from "@/server/supabase/session";
 
 // Panel writes of the catalog (E4-02, E4-03). Every action checks the admin
@@ -48,7 +50,12 @@ export async function savePlan(
   await requireAdmin();
   const parsed = parse(planForm, formData);
   if (!parsed.success) return INVALID;
-  const { id, cost_without_vat, ...fields } = parsed.data;
+  const { id, cost_without_vat, ...form } = parsed.data;
+  // Every plan takes the rate of the VAT switch (set_vat changes them all).
+  const fields = {
+    ...form,
+    vat_rate: currentVatRate(await getSiteSettings()),
+  };
 
   const supabase = await createSessionClient();
   // Only one recommended plan per holder type (database index): marking this

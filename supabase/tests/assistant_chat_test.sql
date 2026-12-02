@@ -16,7 +16,7 @@ insert into public.chat_session (ip_hash, consent_at, cost_usd, created_at)
 values (repeat('c', 64), now(), 1, now() - interval '40 days');
 insert into public.chat_message (session_id, role, content) values
   ('00000000-0000-0000-0000-00000000c4a1', 'user', 'Hola, ¿cuánto cuesta la firma?'),
-  ('00000000-0000-0000-0000-00000000c4a1', 'assistant', 'Desde $8,04 con IVA.');
+  ('00000000-0000-0000-0000-00000000c4a1', 'assistant', 'Desde $8,04.');
 
 -- Settings -------------------------------------------------------------------
 

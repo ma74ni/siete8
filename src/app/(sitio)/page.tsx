@@ -12,7 +12,7 @@ import { HeroMotif } from "@/components/sitio/motif/hero-motif";
 import { PlanTable } from "@/components/sitio/plan-table";
 import { ProjectCard } from "@/components/sitio/project-card";
 import { clientEnv } from "@/env/client";
-import { featuredPlans, lowestPriceCents } from "@/lib/plans";
+import { featuredPlans, lowestPriceCents, priceNotes } from "@/lib/plans";
 import { formatCents } from "@/lib/price";
 import { localBusiness } from "@/lib/structured-data";
 import {
@@ -164,7 +164,12 @@ function FeaturedService({
         <PlanTable
           label="Persona natural"
           recommendedLabel="recomendado para facturar"
-          vatNote="incluye IVA"
+          priceNote={
+            priceNotes({
+              chargesVat: settings.vat.charges,
+              pricedPerYear: false,
+            }).underPrice
+          }
           plans={featuredPlans(natural).map((plan) => ({
             ...plan,
             action: {
@@ -175,6 +180,7 @@ function FeaturedService({
                   validity: plan.name,
                   priceWithoutVat: plan.priceWithoutVat,
                   vatRate: plan.vatRate,
+                  chargesVat: settings.vat.charges,
                 }),
                 settings.whatsapp.waMe,
               ),

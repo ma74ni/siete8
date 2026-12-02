@@ -30,9 +30,6 @@ const UNIT_WORDS: Record<DurationUnit, [string, string]> = {
   year: ["año", "años"],
 };
 
-/** Default VAT rate for a sale without plan. */
-export const DEFAULT_VAT_RATE = 0.15;
-
 /** "Se renueva cada" as typed in a form; an empty unit is a one-off payment. */
 export type RenewalInput = { value: string; unit: DurationUnit | "" };
 

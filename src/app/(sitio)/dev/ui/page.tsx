@@ -211,7 +211,7 @@ export default function DevUiPage() {
       <Section title="Pestañas, tabla y grilla de planes" surface>
         <div className="flex flex-col gap-1">
           <h3>Planes</h3>
-          <p>Todos los precios incluyen IVA.</p>
+          <p>Precios finales por año, sin recargos.</p>
         </div>
         <Tabs
           label="Planes"
@@ -224,7 +224,7 @@ export default function DevUiPage() {
                   label="Persona natural"
                   plans={natural}
                   recommendedLabel="recomendado para facturar"
-                  vatNote="incluye IVA"
+                  priceNote="por año"
                 />
               ),
             },
@@ -237,7 +237,7 @@ export default function DevUiPage() {
                     label="Representante legal"
                     plans={legal}
                     recommendedLabel="recomendado para facturar"
-                    vatNote="incluye IVA"
+                    priceNote="por año"
                   />
                   <p>Los planes de 7 y 30 días no están disponibles.</p>
                 </div>
@@ -250,7 +250,7 @@ export default function DevUiPage() {
           label="Persona natural"
           plans={natural}
           recommendedLabel="recomendado para facturar"
-          vatNote="incluye IVA"
+          priceNote="por año"
         />
       </Section>
 

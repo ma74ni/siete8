@@ -80,6 +80,7 @@ describe("buildImport", () => {
       catalog,
       new Set(["1790000000001"]),
       "2026-10-12",
+      0.15,
     );
 
     expect(result.errors).toEqual([]);
@@ -133,6 +134,7 @@ describe("buildImport", () => {
       catalog,
       new Set(),
       "2026-10-12",
+      0.15,
     );
 
     expect(result.clients).toEqual([]);
@@ -164,6 +166,7 @@ describe("buildImport", () => {
       catalog,
       new Set(),
       "2026-10-12",
+      0.15,
     );
     expect(result.errors).toEqual([
       "Fila 3: pagado «tal vez» debe ser sí o no.",
@@ -182,6 +185,7 @@ describe("buildImport", () => {
       catalog,
       new Set(),
       "2026-10-12",
+      0.15,
     );
     expect(ok.clients[0]?.services[0]?.period.paid_amount).toBe(57.5);
   });
@@ -193,13 +197,14 @@ describe("buildImport", () => {
       catalog,
       new Set(),
       "2026-10-12",
+      0.15,
     );
     expect(result.errors).toEqual([]);
   });
 
   it("rejects a file without the template columns", () => {
     expect(
-      buildImport([["nombre"]], catalog, new Set(), "2026-10-12").errors[0],
+      buildImport([["nombre"]], catalog, new Set(), "2026-10-12", 0).errors[0],
     ).toMatch(/^Fila 1: faltan las columnas tipo, ruc_cedula/);
   });
 });

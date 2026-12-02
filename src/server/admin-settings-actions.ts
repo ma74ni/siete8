@@ -3,7 +3,7 @@
 import "server-only";
 
 import type { FormState } from "@/lib/admin-forms";
-import { settingsForm, toWaMe } from "@/lib/site-settings";
+import { settingsForm, toWaMe, vatForm } from "@/lib/site-settings";
 import { failed, INVALID, refreshSite } from "@/server/admin-action-helpers";
 import { requireAdmin } from "@/server/auth";
 import { createSessionClient } from "@/server/supabase/session";
@@ -53,4 +53,28 @@ export async function saveSettings(
   // Every page shows the WhatsApp button and the footer.
   refreshSite();
   return { status: "success", message: "Configuración guardada." };
+}
+
+/**
+ * The VAT switch. `set_vat` saves it and gives every plan its rate in one
+ * transaction, so turning it on adds the VAT to every published price.
+ * Sales and proformas keep the rate they were made with.
+ */
+export async function saveVat(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const parsed = vatForm.safeParse({
+    charges: formData.get("charges") === "on",
+    rate: String(formData.get("rate") ?? ""),
+  });
+  if (!parsed.success) return INVALID;
+
+  const supabase = await createSessionClient();
+  const { error } = await supabase.rpc("set_vat", parsed.data);
+  if (error) return failed("guardar el IVA");
+  // Prices and their notes change on every page with plans.
+  refreshSite();
+  return { status: "success", message: "IVA guardado." };
 }
