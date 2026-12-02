@@ -381,8 +381,8 @@ export const planForm = z
     name: requiredText(60),
     detail: optionalText(200),
     holder_type: holderType,
+    /** The VAT rate is not typed: every plan follows the VAT switch. */
     price_without_vat: money,
-    vat_rate: vatPercent,
     visible: checkbox,
     recommended: checkbox,
     sort_order: order,

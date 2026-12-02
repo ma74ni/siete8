@@ -10,6 +10,7 @@ import { todayInQuito } from "@/lib/days";
 import { renewalOf } from "@/lib/renewals";
 import { getClientServiceForAdmin } from "@/server/admin-clients";
 import { renewClientServiceFromPage } from "@/server/admin-client-services-actions";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13 (Clientes, Renovar).
 
@@ -22,7 +23,10 @@ export default async function RenewClientServicePage({
 }: PageProps<"/admin/clientes/[id]/servicios/[serviceId]/renovar">) {
   const { id, serviceId } = await params;
   if (!isUuid(id) || !isUuid(serviceId)) notFound();
-  const found = await getClientServiceForAdmin(id, serviceId);
+  const [found, { vat }] = await Promise.all([
+    getClientServiceForAdmin(id, serviceId),
+    getSiteSettings(),
+  ]);
   if (!found) notFound();
   const { client, service } = found;
   const next = renewalOf(service, todayInQuito());
@@ -40,7 +44,7 @@ export default async function RenewClientServicePage({
         submitLabel="Renovar servicio"
         cancelHref={record}
       >
-        <RenewFields serviceId={service.id} next={next} />
+        <RenewFields serviceId={service.id} next={next} vat={vat} />
       </ActionForm>
     </FormPage>
   );

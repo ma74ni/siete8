@@ -9,6 +9,7 @@ import { todayInQuito } from "@/lib/days";
 import { createClient } from "@/server/admin-clients-actions";
 import { getClientCatalog } from "@/server/admin-clients";
 import { getLeadContact } from "@/server/admin-leads";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13.
 
@@ -21,11 +22,12 @@ export default async function NewClientPage({
   searchParams,
 }: PageProps<"/admin/clientes/nuevo">) {
   const { lead: leadId } = await searchParams;
-  const [catalog, lead] = await Promise.all([
+  const [catalog, lead, { vat }] = await Promise.all([
     getClientCatalog(),
     typeof leadId === "string" && isUuid(leadId)
       ? getLeadContact(leadId)
       : null,
+    getSiteSettings(),
   ]);
 
   return (
@@ -72,6 +74,7 @@ export default async function NewClientPage({
             </p>
             <ClientServiceFields
               catalog={catalog}
+              vat={vat}
               today={todayInQuito()}
               optional
             />

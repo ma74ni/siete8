@@ -51,8 +51,9 @@ describe("whatsappClickParams", () => {
       signaturePlanMessage({
         holder: "natural",
         validity: "1 año",
-        priceWithoutVat: 17.99,
-        vatRate: 0.15,
+        priceWithoutVat: 20.69,
+        vatRate: 0,
+        chargesVat: false,
       }),
       "593967155626",
     );

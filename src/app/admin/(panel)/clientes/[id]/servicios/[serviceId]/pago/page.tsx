@@ -37,7 +37,7 @@ export default async function ClientServicePaymentPage({
     <FormPage
       title="Registrar pago"
       back={{ href: record, label: `Volver a ${serviceTitle(service)}` }}
-      intro={`${periodName(period)}. Total con IVA: ${formatCents(balance.totalCents)}. ${balance.label}.`}
+      intro={`${periodName(period)}. Total: ${formatCents(balance.totalCents)}. ${balance.label}.`}
     >
       <ActionForm
         action={addPayment}
@@ -55,7 +55,7 @@ export default async function ClientServicePaymentPage({
             defaultValue={todayInQuito()}
           />
           <FormField
-            label="Monto con IVA"
+            label="Monto"
             name="amount"
             id="amount"
             inputMode="decimal"

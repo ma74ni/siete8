@@ -16,6 +16,7 @@ import {
   unusedLicenses,
 } from "@/lib/profits";
 import { getProfitData } from "@/server/admin-profits";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13 (Ganancias).
 
@@ -29,7 +30,10 @@ export default async function ProfitsPage({
 }: PageProps<"/admin/ganancias">) {
   const currentYear = Number(todayInQuito().slice(0, 4));
   const { year, view } = profitFilters(await searchParams, currentYear);
-  const data = await getProfitData();
+  const [data, { vat }] = await Promise.all([
+    getProfitData(),
+    getSiteSettings(),
+  ]);
   const monthly = monthlyProfits(data, year, view);
   const services = profitsByService(data, year);
   const clients = profitsByClient(data, year);
@@ -48,7 +52,11 @@ export default async function ProfitsPage({
     <div className="flex max-w-[72rem] flex-col gap-10">
       <PageHeader
         title="Ganancias"
-        intro="Lo que ganas, sin IVA: lo que vendes menos lo que te cuesta."
+        intro={
+          vat.charges
+            ? "Lo que ganas, sin IVA: lo que vendes menos lo que te cuesta."
+            : "Lo que ganas: lo que vendes menos lo que te cuesta."
+        }
         actions={
           <a
             href={`/admin/ganancias/exportar?anio=${year}&vista=${PROFIT_VIEW_PARAMS[view]}`}
@@ -235,8 +243,11 @@ export default async function ProfitsPage({
       </Section>
 
       <p className="text-small">
-        Los montos no incluyen IVA. Las compras al exterior incluyen el IVA y el
-        ISD pagados aquí, porque son parte del costo.
+        {vat.charges
+          ? "Los montos no incluyen el IVA que cobras. "
+          : "Las ventas son los precios finales que cobraste. "}
+        Las compras al exterior incluyen el IVA y el ISD pagados aquí, porque
+        son parte del costo.
       </p>
     </div>
   );

@@ -23,6 +23,7 @@ import {
   PROFORMA_STATUS_LABELS,
 } from "@/lib/lead-status";
 import { formatPriceWithVat } from "@/lib/price";
+import type { VatSwitch } from "@/lib/site-settings";
 import { whatsappChatUrl } from "@/lib/whatsapp";
 import { getLeadConversations } from "@/server/admin-assistant";
 import { getClientCatalog } from "@/server/admin-clients";
@@ -32,6 +33,7 @@ import {
   rejectProforma,
   saveLead,
 } from "@/server/admin-leads-actions";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13.
 
@@ -42,9 +44,10 @@ export default async function LeadPage({
   const { id } = await params;
   // A malformed id is just a missing lead; any other error is shown as such.
   if (!isUuid(id)) notFound();
-  const [lead, catalog] = await Promise.all([
+  const [lead, catalog, { vat }] = await Promise.all([
     getLeadForAdmin(id),
     getClientCatalog(),
+    getSiteSettings(),
   ]);
   if (!lead) notFound();
   const conversations =
@@ -161,7 +164,12 @@ export default async function LeadPage({
         <LeadClient lead={lead} />
       </section>
 
-      <Proformas lead={lead} catalog={catalog} today={todayInQuito()} />
+      <Proformas
+        lead={lead}
+        catalog={catalog}
+        vat={vat}
+        today={todayInQuito()}
+      />
     </div>
   );
 }
@@ -188,10 +196,12 @@ function LeadClient({ lead }: { lead: LeadForAdmin }) {
 function Proformas({
   lead,
   catalog,
+  vat,
   today,
 }: {
   lead: LeadForAdmin;
   catalog: CatalogService[];
+  vat: VatSwitch;
   today: string;
 }) {
   return (
@@ -211,7 +221,7 @@ function Proformas({
                   { label: "Servicio", value: proforma.service?.name ?? "—" },
                   { label: "Plan", value: proforma.plan?.name ?? "—" },
                   {
-                    label: "Precio con IVA",
+                    label: "Precio",
                     value: formatPriceWithVat(
                       proforma.price_without_vat,
                       proforma.vat_rate,
@@ -258,7 +268,7 @@ function Proformas({
           resetKey={String(lead.proforma.length)}
         >
           <input type="hidden" name="lead_id" value={lead.id} />
-          <ProformaFields catalog={catalog} />
+          <ProformaFields catalog={catalog} vat={vat} />
           <FormField
             label="Fecha de envío"
             name="sent_on"

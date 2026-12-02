@@ -1,9 +1,11 @@
 import { ActionForm } from "@/components/admin/action-form";
 import { Section } from "@/components/admin/fields";
 import { PageHeader } from "@/components/admin/page-header";
+import { CheckboxField } from "@/components/form/checkbox-field";
 import { FormField } from "@/components/form/form-field";
+import { formatPercent } from "@/lib/price";
 import { requireAdmin } from "@/server/auth";
-import { saveSettings } from "@/server/admin-settings-actions";
+import { saveSettings, saveVat } from "@/server/admin-settings-actions";
 import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13.
@@ -13,7 +15,8 @@ const SOCIAL_ROWS = 8;
 
 /**
  * Site settings (E4-08, RF-ADM-08): WhatsApp, hours, phone, email and social
- * networks. Saving updates every page of the site.
+ * networks. Saving updates every page of the site. The VAT switch has its
+ * own form: it changes every published price.
  */
 export default async function SettingsPage() {
   await requireAdmin();
@@ -106,6 +109,35 @@ export default async function SettingsPage() {
               </li>
             ))}
           </ul>
+        </Section>
+      </ActionForm>
+      <ActionForm
+        action={saveVat}
+        submitLabel="Guardar IVA"
+        resetKey={JSON.stringify(settings.vat)}
+      >
+        <Section title="IVA">
+          <p className="max-w-[68ch]">
+            Como contribuyente RIMPE no cobras IVA: los precios son finales y el
+            sitio no menciona el IVA. Si cambias de régimen, enciéndelo: todos
+            los planes suben con el IVA y el sitio dice &quot;incluye IVA&quot;.
+            Las ventas y proformas ya registradas conservan el IVA con que se
+            hicieron.
+          </p>
+          <CheckboxField
+            id="field-charges"
+            name="charges"
+            label="Cobro IVA"
+            defaultChecked={settings.vat.charges}
+          />
+          <FormField
+            label="Tasa de IVA %"
+            name="rate"
+            inputMode="decimal"
+            required
+            className="w-24"
+            defaultValue={formatPercent(settings.vat.rate)}
+          />
         </Section>
       </ActionForm>
     </div>

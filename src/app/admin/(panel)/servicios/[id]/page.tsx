@@ -14,6 +14,8 @@ import { FormField } from "@/components/form/form-field";
 import { isUuid } from "@/lib/admin-forms";
 import { adminPaths } from "@/lib/admin-paths";
 import { formatDecimal, planRenewal } from "@/lib/clients";
+import { formatPercent } from "@/lib/price";
+import { currentVatRate, type VatSwitch } from "@/lib/site-settings";
 import {
   HOLDER_LABELS,
   holderTypes,
@@ -24,6 +26,7 @@ import {
   getServiceForAdmin,
   type ServiceForAdmin,
 } from "@/server/admin-catalog";
+import { getSiteSettings } from "@/server/site-settings";
 import {
   deleteFaq,
   deletePlan,
@@ -51,7 +54,10 @@ export default async function EditServicePage({
   const { id } = await params;
   // A malformed id is just a missing service; any other error is shown as such.
   if (!isUuid(id)) notFound();
-  const service = await getServiceForAdmin(id);
+  const [service, { vat }] = await Promise.all([
+    getServiceForAdmin(id),
+    getSiteSettings(),
+  ]);
   if (!service) notFound();
 
   return (
@@ -73,13 +79,19 @@ export default async function EditServicePage({
 
       <Section title="Planes y precios">
         <p className="max-w-[68ch]">
-          Escribe el precio sin IVA: el sitio muestra el total con IVA,
-          redondeado a dos decimales.
+          {vat.charges
+            ? `Escribe el precio sin IVA: el sitio muestra el total con el ${formatPercent(vat.rate)} % de IVA, redondeado a dos decimales.`
+            : "Escribe el precio final: es el que muestra el sitio. No cobras IVA (Configuración)."}
         </p>
         {service.plan.map((plan) => (
-          <PlanEditor key={plan.id} serviceId={service.id} plan={plan} />
+          <PlanEditor
+            key={plan.id}
+            serviceId={service.id}
+            plan={plan}
+            vat={vat}
+          />
         ))}
-        <PlanEditor serviceId={service.id} />
+        <PlanEditor serviceId={service.id} vat={vat} />
       </Section>
 
       <Section title="Requisitos y avisos">
@@ -110,9 +122,11 @@ export default async function EditServicePage({
 function PlanEditor({
   serviceId,
   plan,
+  vat,
 }: {
   serviceId: string;
   plan?: ServiceForAdmin["plan"][number];
+  vat: VatSwitch;
 }) {
   // Every plan form on the page needs its own field ids.
   const key = plan?.id ?? "nuevo";
@@ -176,7 +190,9 @@ function PlanEditor({
         <PriceField
           idPrefix={`plan-${key}`}
           price={plan?.price_without_vat ?? 0}
-          vatRate={plan?.vat_rate ?? 0.15}
+          vatRate={plan?.vat_rate ?? currentVatRate({ vat })}
+          chargesVat={vat.charges}
+          fixedVat
         />
         <RenewalInputs
           idPrefix={`plan-${key}`}
@@ -184,7 +200,7 @@ function PlanEditor({
           renewal={plan ? planRenewal(plan) : { value: "1", unit: "year" }}
         />
         <FormField
-          label="Costo sin IVA"
+          label="Costo"
           name="cost_without_vat"
           id={`cost-${key}`}
           inputMode="decimal"
@@ -194,7 +210,7 @@ function PlanEditor({
               ? formatDecimal(plan.plan_cost.cost_without_vat)
               : ""
           }
-          hint="Lo que te cuesta a ti, por ejemplo la firma al distribuidor. Solo lo ves en el panel y se precarga al registrar una venta. Vacío: sin costo directo."
+          hint="Lo que te cuesta a ti, con impuestos, por ejemplo la firma al distribuidor. Solo lo ves en el panel y se precarga al registrar una venta. Vacío: sin costo directo."
         />
         <div className="flex flex-wrap gap-x-6">
           <CheckboxField

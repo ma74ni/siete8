@@ -218,10 +218,10 @@ Gestión interna en el panel: qué tiene cada cliente, cuándo vence, si pagó, 
 Conceptos:
 
 - **Servicio del cliente**: un servicio del catálogo que el cliente tiene contratado (su hosting, su firma, su facturador, su POS como desarrollo a medida), con un detalle libre (dominio, número de buzones) y cada cuánto se renueva (por ejemplo, 1 mes, 1 año, 2 años) o si es de pago único.
-- **Período**: cada venta o renovación de un servicio del cliente. Guarda sus fechas, el precio sin IVA con su tasa y el costo directo. El vencimiento del servicio es el fin de su último período. Cambiar un precio o un costo no altera los períodos anteriores.
+- **Período**: cada venta o renovación de un servicio del cliente. Guarda sus fechas, el precio con la tasa de IVA con que se vendió (0 % mientras Siete8 sea RIMPE) y el costo directo. El vencimiento del servicio es el fin de su último período. Cambiar un precio o un costo no altera los períodos anteriores.
 - **Costo directo**: lo que cuesta atender a ese cliente en ese período (la firma al distribuidor, el dominio en Namecheap, sus licencias de Microsoft 365). En las compras al exterior incluye el IVA y el ISD pagados aquí. Se precarga del costo del plan o de la compra ligada y se puede corregir.
 - **Compra**: una suscripción con un proveedor que hay que pagar y renovar. Es **de un cliente** (su dominio) o **compartida** (DreamHost para hosting y correo; la suscripción de Microsoft 365 con todas las licencias; la infraestructura del facturador). Una compartida se carga a uno o varios servicios del catálogo, o a "general".
-- **Ganancia**: precio sin IVA − costo directo. El IVA no es ingreso. Las compras compartidas se restan en la ganancia por servicio, no por cliente.
+- **Ganancia**: precio (sin el IVA cobrado, si lo hubo) − costo directo. El IVA cobrado no es ingreso. Las compras compartidas se restan en la ganancia por servicio, no por cliente.
 
 | ID | Requisito | Prioridad |
 | --- | --- | --- |
@@ -229,7 +229,7 @@ Conceptos:
 | RF-CRM-02 | Ficha del cliente en una sola página: sus datos y una tabla con sus servicios (servicio, detalle, precio, vencimiento, estado de pago) | M |
 | RF-CRM-03 | Servicios del cliente ligados al catálogo, incluidos los servicios ocultos y los productos propios. El plan es opcional; el precio se escribe en cada período | M |
 | RF-CRM-04 | Crear un cliente con su primer servicio en un solo formulario; al elegir el plan se precargan precio, costo y vencimiento | M |
-| RF-CRM-05 | Costo sin IVA por plan, editable en el panel junto al plan y guardado aparte del plan (el plan es de lectura pública; el costo, no) | M |
+| RF-CRM-05 | Costo por plan (lo que paga Siete8, con impuestos), editable en el panel junto al plan y guardado aparte del plan (el plan es de lectura pública; el costo, no) | M |
 | RF-CRM-06 | Cancelar un servicio del cliente sin borrar su historial | M |
 | RF-CRM-07 | Importar clientes, servicios y su período vigente desde un CSV con plantilla; vista previa con los errores por fila; nada se guarda hasta confirmar | M |
 | RF-CRM-08 | Exportar a CSV los listados de clientes, por cobrar, compras y ganancias | S |
@@ -298,7 +298,7 @@ Restricciones:
 | RNF-19 | Cumplimiento de la LOPDP: aviso de privacidad, finalidad del tratamiento y consentimiento antes de guardar datos del lead |
 | RNF-20 | El sitio y el asistente no solicitan ni almacenan documentos de identidad; se envían por WhatsApp directamente a Siete8 |
 | RNF-21 | Retención de conversaciones del asistente limitada (propuesta: 180 días) |
-| RNF-22 | Precios mostrados con IVA incluido, según la normativa de defensa del consumidor |
+| RNF-22 | Precios mostrados como precio final. Siete8 es contribuyente RIMPE y no cobra IVA: mientras el interruptor "Cobro IVA" de Configuración esté apagado, el sitio no menciona el IVA. Encendido, los planes suben con el IVA y el sitio dice que lo incluyen, según la normativa de defensa del consumidor |
 
 ### 4.5 Mantenibilidad y operación
 
@@ -498,7 +498,7 @@ erDiagram
 | license\_assignment | id, purchase\_id, client\_service\_id, email (un correo, un servicio de cliente o los dos) |
 | proforma | id, lead\_id, service\_id, plan\_id, price\_without\_vat, vat\_rate, sent\_on, status (enviada, aceptada, rechazada) |
 
-El precio se guarda sin IVA junto con la tasa; el sitio muestra el total con IVA calculado. Las tablas del CRM (desde `plan_cost`) son solo de admin; el vencimiento, el saldo y el estado de pago se calculan, no se guardan.
+El precio se guarda sin IVA junto con la tasa y el sitio muestra el total. La tasa de los planes la pone el interruptor "Cobro IVA" (`site_settings` `vat`, función `set_vat`): 0 mientras Siete8 sea RIMPE. Ventas y proformas guardan la tasa con que se hicieron. Las tablas del CRM (desde `plan_cost`) son solo de admin; el vencimiento, el saldo y el estado de pago se calculan, no se guardan.
 
 ## 7. Fases y alcance del MVP
 
@@ -516,7 +516,7 @@ El MVP sale sin el asistente: vender firmas no depende de él, y es la pieza con
 - [ ] Todas las páginas públicas cumplen RNF-01 a RNF-08.
 - [ ] El administrador crea un servicio con planes y requisitos, y aparece publicado sin desplegar.
 - [ ] El administrador publica un artículo vinculado a un servicio y su vista previa en WhatsApp muestra imagen y título.
-- [ ] Los precios se muestran con IVA incluido.
+- [ ] Los precios se muestran como precio final, sin mencionar el IVA.
 - [ ] Un lead desde el formulario llega al panel y genera aviso por correo.
 - [ ] siete8.netlify.app redirige al dominio propio.
 
@@ -525,13 +525,13 @@ El MVP sale sin el asistente: vender firmas no depende de él, y es la pieza con
 - [ ] Validar la tabla del cotizador (anexo C) y los planes de hosting y correo (anexo E) contra costos reales.
 - [ ] Tarifa por hora del soporte técnico.
 - [ ] Planes y precios del facturador, su dominio de acceso y fecha de paso a producción; qué software de terceros se revende y con qué proveedor.
-- [ ] Precios finales con IVA: los valores actuales +IVA dan totales irregulares (anexo A); decidir si se redondean.
+- [x] Precios finales: Siete8 es RIMPE y no cobra IVA; los totales del anexo A son los precios finales (migración `vat_switch`, diciembre de 2026).
 - [ ] Capturas del portafolio y proyectos recientes que puedan sumarse.
 - [ ] Herramienta de analítica (Plausible vs GA4).
 
 ## Anexo A. Catálogo inicial: firmas electrónicas
 
-Precios definidos por Siete8 sin IVA; el total aplica IVA de 15 % (verificar tasa vigente al publicar).
+Valores históricos: precios definidos por Siete8 sin IVA y su total con 15 %. Desde diciembre de 2026 (RIMPE, sin IVA) los totales son el precio final guardado.
 
 | Vigencia | Natural sin IVA (USD) | Natural con IVA (USD) | Jurídica sin IVA (USD) | Jurídica con IVA (USD) |
 | --- | --- | --- | --- | --- |

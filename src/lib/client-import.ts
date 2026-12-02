@@ -2,7 +2,6 @@ import { addPeriod, parseDay } from "@/lib/days";
 import {
   type CatalogService,
   type ClientKind,
-  DEFAULT_VAT_RATE,
   type DurationUnit,
 } from "@/lib/clients";
 import {
@@ -123,13 +122,15 @@ const MAX_IMPORT_ROWS = 2000;
  * the same client (same RUC or cédula, or same name without one) are grouped,
  * and the first one gives the client's data. Prices, costs and renewal left
  * empty come from the plan; "hasta" left empty is computed from the renewal.
- * "pagado" (sí) records one payment for the total on the sale day.
+ * "pagado" (sí) records one payment for the total on the sale day. A service
+ * without a plan or an "iva" cell takes `vatRate`, the rate of the VAT switch.
  */
 export function buildImport(
   rows: string[][],
   catalog: CatalogService[],
   existingTaxIds: ReadonlySet<string>,
   today: string,
+  vatRate: number,
 ): ImportResult {
   const errors: string[] = [];
   const empty = { clients: [], newClients: 0, existingClients: 0, services: 0 };
@@ -197,7 +198,7 @@ export function buildImport(
 
     let service: ImportService | null = null;
     if (cell("servicio")) {
-      service = parseServiceCells(cell, services, today, problems);
+      service = parseServiceCells(cell, services, today, vatRate, problems);
     }
 
     if (problems.length > 0) {
@@ -240,6 +241,7 @@ function parseServiceCells(
   cell: (column: Column) => string,
   services: Map<string, CatalogService>,
   today: string,
+  switchVatRate: number,
   problems: string[],
 ): ImportService | null {
   const service =
@@ -300,10 +302,9 @@ function parseServiceCells(
     return parsed;
   };
   const price = amount("precio_sin_iva", plan?.price_without_vat);
-  if (!cell("precio_sin_iva") && !plan)
-    problems.push("falta el precio sin IVA");
+  if (!cell("precio_sin_iva") && !plan) problems.push("falta el precio");
   const cost = amount("costo_sin_iva", plan?.cost_without_vat) ?? 0;
-  let vatRate = plan?.vat_rate ?? DEFAULT_VAT_RATE;
+  let vatRate = plan?.vat_rate ?? switchVatRate;
   if (cell("iva")) {
     const percent = parseMoney(cell("iva").replace("%", ""));
     if (percent === null || percent > 100) {

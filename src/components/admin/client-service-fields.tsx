@@ -8,7 +8,6 @@ import { Input, Select } from "@/components/form/controls";
 import { FormField } from "@/components/form/form-field";
 import {
   type CatalogService,
-  DEFAULT_VAT_RATE,
   type DurationUnit,
   endsAfter,
   formatDecimal,
@@ -16,6 +15,7 @@ import {
   RENEWAL_UNIT_LABELS,
   type RenewalInput as Renewal,
 } from "@/lib/clients";
+import { currentVatRate, type VatSwitch } from "@/lib/site-settings";
 
 // Texts from docs/COPY.md §13 (Clientes: Servicio del cliente).
 
@@ -163,12 +163,15 @@ export function ServicePlanSelects({
  */
 export function ClientServiceFields({
   catalog,
+  vat,
   today,
   optional = false,
   idPrefix = "service",
   preset,
 }: {
   catalog: CatalogService[];
+  /** The VAT switch: a new sale takes its rate. */
+  vat: VatSwitch;
   today: string;
   /** In "Nuevo cliente" the first service can be left for later. */
   optional?: boolean;
@@ -297,11 +300,14 @@ export function ClientServiceFields({
             <PriceField
               idPrefix={idPrefix}
               price={offered?.price_without_vat ?? plan?.price_without_vat ?? 0}
-              vatRate={offered?.vat_rate ?? plan?.vat_rate ?? DEFAULT_VAT_RATE}
+              vatRate={
+                offered?.vat_rate ?? plan?.vat_rate ?? currentVatRate({ vat })
+              }
+              chargesVat={vat.charges}
               previewLabel="Con IVA"
             />
             <FormField
-              label="Costo sin IVA"
+              label="Costo"
               name="cost_without_vat"
               id={`${idPrefix}-cost`}
               inputMode="decimal"

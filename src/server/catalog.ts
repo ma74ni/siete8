@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Database } from "@/lib/database.types";
 import { visibleCatalog, type MenuCategory } from "@/lib/menu";
-import type { PlanSummary } from "@/lib/plans";
+import { isPricedPerYear, type PlanSummary } from "@/lib/plans";
 import { createPublicClient } from "@/server/supabase/public";
 
 /**
@@ -83,6 +83,8 @@ export type ServicePage = {
   seoTitle: string | null;
   seoDescription: string | null;
   category: { name: string; slug: string };
+  /** Every plan is for one year, so the site says "por año". */
+  pricedPerYear: boolean;
   plans: (PlanSummary & {
     holderType: HolderType;
     /** What the plan includes, under its name. */
@@ -113,7 +115,7 @@ export async function getServicePage(
        cross_sell_text, cross_sell_cta,
        category(name, slug, visible),
        related:related_service_id(name, slug, visible),
-       plan(id, name, holder_type, detail, price_without_vat, vat_rate, recommended, sort_order, visible,
+       plan(id, name, holder_type, detail, price_without_vat, vat_rate, recommended, sort_order, visible, duration_value, duration_unit,
             requirement(text, required, sort_order)),
        service_step(body, sort_order),
        service_faq(question, answer, sort_order),
@@ -132,6 +134,7 @@ export async function getServicePage(
   // Embedded through the column: `service!related_service_id` would return
   // the reverse relationship (services that point to this one).
   const related = data.related;
+  const plans = data.plan.filter((plan) => plan.visible).sort(byOrder);
 
   return {
     name: data.name,
@@ -145,24 +148,27 @@ export async function getServicePage(
     seoTitle: data.seo_title,
     seoDescription: data.seo_description,
     category: { name: data.category.name, slug: data.category.slug },
-    plans: data.plan
-      .filter((plan) => plan.visible)
-      .sort(byOrder)
-      .map((plan) => ({
-        id: plan.id,
-        name: plan.name,
-        holderType: plan.holder_type,
-        priceWithoutVat: plan.price_without_vat,
-        vatRate: plan.vat_rate,
-        detail: plan.detail,
-        recommended: plan.recommended,
-        sortOrder: plan.sort_order,
-        requirements: plan.requirement.map((item) => ({
-          text: item.text,
-          required: item.required,
-          sortOrder: item.sort_order,
-        })),
+    pricedPerYear: isPricedPerYear(
+      plans.map((plan) => ({
+        durationValue: plan.duration_value,
+        durationUnit: plan.duration_unit,
       })),
+    ),
+    plans: plans.map((plan) => ({
+      id: plan.id,
+      name: plan.name,
+      holderType: plan.holder_type,
+      priceWithoutVat: plan.price_without_vat,
+      vatRate: plan.vat_rate,
+      detail: plan.detail,
+      recommended: plan.recommended,
+      sortOrder: plan.sort_order,
+      requirements: plan.requirement.map((item) => ({
+        text: item.text,
+        required: item.required,
+        sortOrder: item.sort_order,
+      })),
+    })),
     steps: [...data.service_step].sort(byOrder).map((step) => step.body),
     holderNotes: Object.fromEntries(
       data.service_holder_note.map((note) => [note.holder_type, note.body]),

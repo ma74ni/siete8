@@ -4,7 +4,8 @@ import { useState } from "react";
 
 import { ServicePlanSelects } from "@/components/admin/client-service-fields";
 import { PriceField } from "@/components/admin/price-field";
-import { type CatalogService, DEFAULT_VAT_RATE } from "@/lib/clients";
+import type { CatalogService } from "@/lib/clients";
+import { currentVatRate, type VatSwitch } from "@/lib/site-settings";
 
 // Texts from docs/COPY.md §13 (Leads: Nueva proforma).
 
@@ -14,9 +15,11 @@ import { type CatalogService, DEFAULT_VAT_RATE } from "@/lib/clients";
  */
 export function ProformaFields({
   catalog,
+  vat,
   idPrefix = "proforma",
 }: {
   catalog: CatalogService[];
+  vat: VatSwitch;
   idPrefix?: string;
 }) {
   const [serviceId, setServiceId] = useState(catalog[0]?.id ?? "");
@@ -44,7 +47,8 @@ export function ProformaFields({
         <PriceField
           idPrefix={idPrefix}
           price={plan?.price_without_vat ?? 0}
-          vatRate={plan?.vat_rate ?? DEFAULT_VAT_RATE}
+          vatRate={plan?.vat_rate ?? currentVatRate({ vat })}
+          chargesVat={vat.charges}
           previewLabel="Con IVA"
         />
       </div>

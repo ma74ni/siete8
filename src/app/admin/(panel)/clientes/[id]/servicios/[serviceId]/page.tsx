@@ -184,7 +184,7 @@ export default async function ClientServicePage({
                 period.ends_on ? formatDay(period.ends_on) : "Sin vencimiento",
             },
             {
-              header: "Con IVA",
+              header: "Precio",
               numeric: true,
               cell: (period) => formatCents(period.balance.totalCents),
             },
@@ -261,7 +261,7 @@ export default async function ClientServicePage({
   );
 }
 
-/** "Se renueva cada 1 año. Precio con IVA: $113,85." and when it was cancelled. */
+/** "Se renueva cada 1 año. Precio: $113,85." and when it was cancelled. */
 function ServiceIntro({
   service,
   current,
@@ -279,7 +279,7 @@ function ServiceIntro({
         ? `Se renueva cada ${renewal}.`
         : `${renewal}.`}
       {current &&
-        ` Precio con IVA: ${formatPriceWithVat(current.price_without_vat, current.vat_rate)}.`}
+        ` Precio: ${formatPriceWithVat(current.price_without_vat, current.vat_rate)}.`}
       {service.status === "cancelled" &&
         service.cancelled_at &&
         ` Cancelado el ${formatPostDate(service.cancelled_at)}.`}

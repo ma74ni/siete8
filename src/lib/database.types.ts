@@ -1560,6 +1560,7 @@ export type Database = {
       create_purchase: { Args: { payload: Json }; Returns: string };
       import_clients: { Args: { payload: Json }; Returns: Json };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      set_vat: { Args: { charges: boolean; rate: number }; Returns: undefined };
     };
     Enums: {
       app_role: "admin";

@@ -19,8 +19,8 @@ type PlanTableProps = {
   plans: PlanRow[];
   /** Shown next to the recommended plan's name. */
   recommendedLabel?: string;
-  /** Shown under the first price, e.g. "incluye IVA" (DESIGN §10). */
-  vatNote?: string;
+  /** Shown under the first price, e.g. "por año" (DESIGN §10). */
+  priceNote?: string;
 };
 
 /**
@@ -32,7 +32,7 @@ export function PlanTable({
   label,
   plans,
   recommendedLabel,
-  vatNote,
+  priceNote,
 }: PlanTableProps) {
   return (
     <table aria-label={label} className="w-full border-collapse text-left">
@@ -63,8 +63,10 @@ export function PlanTable({
             </th>
             <td className="py-3 pr-3 text-right align-middle font-medium whitespace-nowrap tabular-nums">
               {formatPriceWithVat(plan.priceWithoutVat, plan.vatRate)}
-              {index === 0 && vatNote && (
-                <span className="block text-small font-normal">{vatNote}</span>
+              {index === 0 && priceNote && (
+                <span className="block text-small font-normal">
+                  {priceNote}
+                </span>
               )}
             </td>
             <td className="w-0 py-3 text-right align-middle">

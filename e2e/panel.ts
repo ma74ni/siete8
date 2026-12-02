@@ -122,7 +122,7 @@ export async function renewService(page: Page) {
 /** "Registrar pago" from the service page. */
 export async function addPayment(page: Page, payment: { amount: string }) {
   await page.getByRole("link", { name: "Registrar pago" }).click();
-  await page.getByLabel("Monto con IVA").fill(payment.amount);
+  await page.getByLabel("Monto", { exact: true }).fill(payment.amount);
   await page.getByRole("button", { name: "Registrar pago" }).click();
   await expectNotice(page, "Pago registrado.");
 }
@@ -179,7 +179,7 @@ export async function addPlan(
     has: page.getByRole("button", { name: "Agregar plan" }),
   });
   await form.getByLabel("Nombre").fill(plan.name);
-  await form.getByLabel("Precio sin IVA").fill(plan.price);
+  await form.getByLabel("Precio", { exact: true }).fill(plan.price);
   await form.getByLabel("Unidad").selectOption({ label: plan.every });
   await form.getByRole("button", { name: "Agregar plan" }).click();
   await expectSaved(form, "Plan agregado.");

@@ -131,6 +131,7 @@ const signature: ServicePage = {
   seoTitle: null,
   seoDescription: null,
   category: { name: "Firma electrónica", slug: "firma" },
+  pricedPerYear: false,
   plans: [
     {
       id: "1",
@@ -165,7 +166,7 @@ const signature: ServicePage = {
 };
 
 describe("serviceContext (RF-AST-02)", () => {
-  const text = serviceContext(signature);
+  const text = serviceContext(signature, false);
 
   it("shows prices with VAT from the shared function", () => {
     expect(text).toContain("- Persona natural, 1 año: $20,69 (el más elegido)");
@@ -191,10 +192,23 @@ describe("systemPrompt", () => {
       services: [signature],
       hours: "Todos los días, de 07:00 a 20:00",
       instructions: "Destaca la firma.",
+      chargesVat: false,
     });
     expect(prompt).toContain("Nunca inventes precios");
     expect(prompt).toContain("de 07:00 a 20:00");
     expect(prompt).toContain("Destaca la firma.");
     expect(prompt).toContain("## Firma electrónica");
+    expect(prompt).not.toContain("incluye IVA");
+  });
+
+  it("says the prices include VAT only when it is charged", () => {
+    const prompt = systemPrompt({
+      services: [signature],
+      hours: "Todos los días, de 07:00 a 20:00",
+      instructions: "",
+      chargesVat: true,
+    });
+    expect(prompt).toContain("Los precios del catálogo ya incluyen IVA");
+    expect(prompt).toContain("Planes (precio final, ya incluye IVA):");
   });
 });

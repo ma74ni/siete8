@@ -1,7 +1,8 @@
 -- Local seed data, loaded by `supabase db reset` after the migrations.
 -- E1-09: initial catalog from the SRS (annexes A, D and E) and the signature
--- requirements from docs/COPY.md ("Qué necesitas"). Prices are stored without
--- VAT; the site shows price_without_vat * (1 + vat_rate).
+-- requirements from docs/COPY.md ("Qué necesitas"). Siete8 is a RIMPE taxpayer
+-- and does not charge VAT: prices are the final ones with a 0 % rate, and the
+-- VAT switch (site_settings 'vat') is off.
 
 -- Categories (annex D). Marketing digital is hidden: none of its services are
 -- visible at launch.
@@ -38,24 +39,24 @@ from (values
 ) as s (category_slug, kind, name, slug, visible, sort_order)
 join public.category c on c.slug = s.category_slug;
 
--- Signature plans (annex A): 15 % VAT, visible. The 1-year plan of each
+-- Signature plans (annex A): final prices, visible. The 1-year plan of each
 -- holder type is the recommended one.
 insert into public.plan (service_id, name, holder_type, duration_value, duration_unit, price_without_vat, vat_rate, visible, sort_order, recommended)
-select s.id, p.name, p.holder::public.holder_type, p.duration_value, p.duration_unit::public.duration_unit, p.price, 0.15, true, p.sort_order,
+select s.id, p.name, p.holder::public.holder_type, p.duration_value, p.duration_unit::public.duration_unit, p.price, 0, true, p.sort_order,
   p.duration_value = 1 and p.duration_unit = 'year'
 from (values
-  ('7 días', 'natural', 7, 'day', 6.99, 1),
-  ('30 días', 'natural', 30, 'day', 7.99, 2),
-  ('1 año', 'natural', 1, 'year', 17.99, 3),
-  ('2 años', 'natural', 2, 'year', 26.99, 4),
-  ('3 años', 'natural', 3, 'year', 36.99, 5),
-  ('4 años', 'natural', 4, 'year', 45.99, 6),
-  ('5 años', 'natural', 5, 'year', 53.99, 7),
-  ('1 año', 'legal_entity', 1, 'year', 17.99, 1),
-  ('2 años', 'legal_entity', 2, 'year', 26.99, 2),
-  ('3 años', 'legal_entity', 3, 'year', 36.99, 3),
-  ('4 años', 'legal_entity', 4, 'year', 45.99, 4),
-  ('5 años', 'legal_entity', 5, 'year', 53.99, 5)
+  ('7 días', 'natural', 7, 'day', 8.04, 1),
+  ('30 días', 'natural', 30, 'day', 9.19, 2),
+  ('1 año', 'natural', 1, 'year', 20.69, 3),
+  ('2 años', 'natural', 2, 'year', 31.04, 4),
+  ('3 años', 'natural', 3, 'year', 42.54, 5),
+  ('4 años', 'natural', 4, 'year', 52.89, 6),
+  ('5 años', 'natural', 5, 'year', 62.09, 7),
+  ('1 año', 'legal_entity', 1, 'year', 20.69, 1),
+  ('2 años', 'legal_entity', 2, 'year', 31.04, 2),
+  ('3 años', 'legal_entity', 3, 'year', 42.54, 3),
+  ('4 años', 'legal_entity', 4, 'year', 52.89, 4),
+  ('5 años', 'legal_entity', 5, 'year', 62.09, 5)
 ) as p (name, holder, duration_value, duration_unit, price, sort_order)
 join public.service s on s.slug = 'firma-electronica';
 
@@ -85,17 +86,17 @@ join public.service s on s.id = pl.service_id and s.slug = 'firma-electronica';
 -- the annex marks them as proposals to validate before publishing. The legacy
 -- rate for current clients (77) and the add-on accounts (E.4) are not loaded.
 insert into public.plan (service_id, name, holder_type, duration_value, duration_unit, price_without_vat, vat_rate, visible, sort_order)
-select s.id, p.name, 'not_applicable', 1, 'year', p.price, 0.15, false, p.sort_order
+select s.id, p.name, 'not_applicable', 1, 'year', p.price, 0, false, p.sort_order
 from (values
-  ('hosting', 'Web Básico', 99.00, 1),
-  ('hosting', 'Web Negocio', 129.00, 2),
-  ('hosting', 'Web Pro', 199.00, 3),
-  ('hosting', 'Sitio moderno', 60.00, 4),
-  ('hosting', 'WordPress', 79.00, 5),
-  ('correo-corporativo', 'Correo Inicial', 18.00, 1),
-  ('correo-corporativo', 'Correo Equipo', 45.00, 2),
-  ('correo-corporativo', 'Correo Negocio', 69.00, 3),
-  ('correo-corporativo', 'Correo Pro', 179.00, 4)
+  ('hosting', 'Web Básico', 113.85, 1),
+  ('hosting', 'Web Negocio', 148.35, 2),
+  ('hosting', 'Web Pro', 228.85, 3),
+  ('hosting', 'Sitio moderno', 69.00, 4),
+  ('hosting', 'WordPress', 90.85, 5),
+  ('correo-corporativo', 'Correo Inicial', 20.70, 1),
+  ('correo-corporativo', 'Correo Equipo', 51.75, 2),
+  ('correo-corporativo', 'Correo Negocio', 79.35, 3),
+  ('correo-corporativo', 'Correo Pro', 205.85, 4)
 ) as p (service_slug, name, price, sort_order)
 join public.service s on s.slug = p.service_slug;
 
@@ -105,7 +106,9 @@ insert into public.site_settings (key, value, is_public) values
   ('whatsapp', '{"number": "0967155626", "wa_me": "593967155626", "hours": {"from": "07:00", "to": "20:00"}}', true),
   ('social', '[{"label": "Facebook", "url": "https://www.facebook.com/siete8.ec"}, {"label": "Instagram", "url": "https://www.instagram.com/siete8.ec"}, {"label": "LinkedIn", "url": "https://www.linkedin.com/company/siete8.ec"}]', true),
   ('contact', '{"phone": "0999843108", "email": "hola@siete8.com"}', true),
-  ('assistant_enabled', 'false', true)
+  ('assistant_enabled', 'false', true),
+  -- RIMPE: VAT is not charged (vat_switch migration).
+  ('vat', '{"charges": false, "rate": 0.15}', true)
 -- The contact row also comes from a migration, which runs before the seed.
 on conflict (key) do nothing;
 
@@ -119,7 +122,7 @@ set
   requirements_intro = 'Tenlo listo antes de escribirnos y tu firma sale en minutos. Las fotos deben ser nítidas, sin gafas, gorra ni mascarilla.',
   closing_title = '¿Listo para sacar tu firma?',
   seo_title = 'Firma electrónica en Ecuador desde $8,04 | Siete8',
-  seo_description = 'Firma electrónica para persona natural o representante legal. Entrega en minutos por WhatsApp. Precios con IVA desde $8,04. Sirve para facturar en el SRI.'
+  seo_description = 'Firma electrónica para persona natural o representante legal. Entrega en minutos por WhatsApp. Precios finales desde $8,04. Sirve para facturar en el SRI.'
 where slug = 'firma-electronica' and summary is null;
 
 update public.service s
@@ -364,7 +367,7 @@ Para quien tiene o va a tener un sitio web y quiere que alguien se encargue de d
 Todos los planes incluyen la configuración del dominio (SPF, DKIM y DMARC), la configuración del correo en el celular y la computadora, y soporte.$t$,
     closing_title = $t$¿Contratamos tu hosting?$t$,
     seo_title = $t$Hosting con correo y soporte en Ecuador | Siete8$t$,
-    seo_description = $t$Planes anuales de hosting web con cuentas de correo, configuración del dominio y soporte. Precios con IVA.$t$,
+    seo_description = $t$Planes anuales de hosting web con cuentas de correo, configuración del dominio y soporte. Precios finales, sin recargos.$t$,
     timeline = null,
     price_note = null
 where slug = 'hosting' and summary is null;
@@ -435,7 +438,7 @@ Para negocios que quieren dejar de usar correos gratuitos y escribir a sus clien
 La configuración del dominio (SPF, DKIM y DMARC) para que tus correos no lleguen a spam, la configuración en tus equipos y soporte.$t$,
     closing_title = $t$¿Creamos tus correos?$t$,
     seo_title = $t$Correo corporativo con tu dominio en Ecuador | Siete8$t$,
-    seo_description = $t$Cuentas de correo con el nombre de tu negocio, configuradas en tu celular y tu computadora. Planes anuales con precios con IVA.$t$,
+    seo_description = $t$Cuentas de correo con el nombre de tu negocio, configuradas en tu celular y tu computadora. Planes anuales con precios finales.$t$,
     timeline = null,
     price_note = null
 where slug = 'correo-corporativo' and summary is null;

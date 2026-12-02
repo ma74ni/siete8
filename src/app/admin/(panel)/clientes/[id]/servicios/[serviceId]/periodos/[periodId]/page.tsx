@@ -29,6 +29,7 @@ import {
 } from "@/server/admin-client-payments-actions";
 import { savePeriod } from "@/server/admin-client-services-actions";
 import { getPurchasesForClientServices } from "@/server/admin-purchases";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13 (Clientes, Ficha, Pagos y No pagará).
 
@@ -54,9 +55,11 @@ export default async function ClientServicePeriodPage({
   const { client, service } = found;
   const { aviso } = await searchParams;
   const record = adminPaths.clientService(client.id, service.id);
-  const purchases = (await getPurchasesForClientServices([service.id])).get(
-    service.id,
-  );
+  const [purchasesByService, { vat }] = await Promise.all([
+    getPurchasesForClientServices([service.id]),
+    getSiteSettings(),
+  ]);
+  const purchases = purchasesByService.get(service.id);
   const licensesCost =
     purchases && period.id === periods[0]?.id
       ? serviceLicensesCostCents(purchases.licenses, {
@@ -76,6 +79,7 @@ export default async function ClientServicePeriodPage({
           period={period}
           licensesCostCents={licensesCost}
           cancelHref={record}
+          chargesVat={vat.charges}
         />
         <Section title="Pagos">
           <PeriodPayments period={period} />
@@ -89,10 +93,12 @@ function PeriodForm({
   period,
   licensesCostCents,
   cancelHref,
+  chargesVat,
 }: {
   period: Period;
   licensesCostCents: number | null;
   cancelHref: string;
+  chargesVat: boolean;
 }) {
   const prefill =
     period.cost_without_vat === 0 && licensesCostCents !== null
@@ -136,6 +142,7 @@ function PeriodForm({
           idPrefix="period"
           price={period.price_without_vat}
           vatRate={period.vat_rate}
+          chargesVat={chargesVat}
           previewLabel="Con IVA"
         />
         <FormField
@@ -168,7 +175,7 @@ function PeriodPayments({ period }: { period: Period }) {
   return (
     <>
       <p className="font-medium">
-        Total con IVA: {formatCents(balance.totalCents)}. {balance.label}
+        Total: {formatCents(balance.totalCents)}. {balance.label}
         {balance.status === "written_off" && period.written_off_on
           ? ` desde el ${formatDay(period.written_off_on)}${
               period.write_off_reason ? `: ${period.write_off_reason}` : ""
