@@ -97,9 +97,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # The panel signs in through Auth and reads through the REST API (kong
-      # and postgrest), so those stay on.
+      # and postgrest), so those stay on. Mailpit catches the password
+      # recovery email that e2e/recuperar.spec.ts follows.
       - name: Start Supabase
-        run: pnpm exec supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: pnpm exec supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       # The app talks only to this local Supabase: its address and keys come
       # from `supabase status`, never from secrets.
