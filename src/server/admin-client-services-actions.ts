@@ -19,8 +19,11 @@ import {
   redirectWithNotice,
 } from "@/server/admin-action-helpers";
 import {
+  DUPLICATE_START,
   importClients,
   invalid,
+  isDuplicate,
+  NEEDS_END,
   refreshClients,
   toImportService,
 } from "@/server/admin-client-helpers";
@@ -96,12 +99,22 @@ export async function savePeriod(
   const { id, ...fields } = parsed.data;
 
   const supabase = await createSessionClient();
+  if (fields.ends_on === null) {
+    const { data: period, error: readError } = await supabase
+      .from("client_service_period")
+      .select("client_service(renews_every_unit)")
+      .eq("id", id)
+      .single();
+    if (readError) return failed("guardar el período");
+    if (period.client_service?.renews_every_unit) return NEEDS_END;
+  }
   const { data, error } = await supabase
     .from("client_service_period")
     .update(fields)
     .eq("id", id)
     .select("client_service(id, client_id)")
     .single();
+  if (isDuplicate(error)) return DUPLICATE_START;
   if (error || !data.client_service) return failed("guardar el período");
   refreshClients();
   redirectWithNotice(
@@ -155,6 +168,7 @@ async function addRenewal(
   const { error: insertError } = await supabase
     .from("client_service_period")
     .insert(parsed.data);
+  if (isDuplicate(insertError)) return { error: DUPLICATE_START };
   if (insertError) return { error: failed("renovar el servicio") };
   refreshClients();
   return {

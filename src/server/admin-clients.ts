@@ -121,7 +121,7 @@ export async function getClientForAdmin(id: string) {
     .select(
       `id, kind, name, tax_id, phone, email, notes, updated_at, lead(id, name),
        client_service(id, service_id, plan_id, detail, renews_every_value, renews_every_unit,
-         status, cancelled_at, notes, created_at, updated_at, service(name), plan(name),
+         auto_bill, status, cancelled_at, notes, created_at, updated_at, service(name), plan(name),
          client_service_period(id, sold_on, starts_on, ends_on, price_without_vat, vat_rate,
            cost_without_vat, written_off_on, write_off_reason, created_at, updated_at,
            client_payment(id, paid_on, amount, method, notes, created_at)))`,

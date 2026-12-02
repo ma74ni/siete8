@@ -5,8 +5,10 @@ import { useState } from "react";
 import { SelectField } from "@/components/form/select-field";
 import { PriceField } from "@/components/admin/price-field";
 import { Input, Select } from "@/components/form/controls";
+import { CheckboxField } from "@/components/form/checkbox-field";
 import { FormField } from "@/components/form/form-field";
 import {
+  AUTO_BILL_LABEL,
   type CatalogService,
   type DurationUnit,
   endsAfter,
@@ -203,6 +205,8 @@ export function ClientServiceFields({
   const [startsOn, setStartsOn] = useState(today);
   const [endsOn, setEndsOn] = useState(endsAfter(today, presetRenewal));
   const [endsTyped, setEndsTyped] = useState(false);
+  // Null until it is touched: on for what renews by the month (E11-08).
+  const [autoBill, setAutoBill] = useState<boolean | null>(null);
 
   const service = catalog.find((candidate) => candidate.id === serviceId);
   const plan = service?.plans.find((candidate) => candidate.id === planId);
@@ -287,16 +291,27 @@ export function ClientServiceFields({
               name="ends_on"
               id={`${idPrefix}-ends-on`}
               type="date"
+              required={renewal.unit !== ""}
               value={endsOn}
               onChange={(event) => {
                 setEndsOn(event.target.value);
-                setEndsTyped(true);
+                // Emptied, it follows the renewal again.
+                setEndsTyped(event.target.value !== "");
               }}
-              hint="Vacío: no vence."
+              hint={renewal.unit === "" ? "Vacío: no vence." : undefined}
             />
           </div>
+          {renewal.unit !== "" && (
+            <CheckboxField
+              id={`${idPrefix}-auto-bill`}
+              name="auto_bill"
+              label={AUTO_BILL_LABEL}
+              checked={autoBill ?? renewal.unit === "month"}
+              onChange={(event) => setAutoBill(event.target.checked)}
+            />
+          )}
           {/* Remounts with the plan's values when the plan changes. */}
-          <div key={planId} className="flex flex-wrap items-end gap-4">
+          <div key={planId} className="flex flex-wrap items-start gap-4">
             <PriceField
               idPrefix={idPrefix}
               price={offered?.price_without_vat ?? plan?.price_without_vat ?? 0}

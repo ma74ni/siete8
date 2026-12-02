@@ -12,7 +12,13 @@ import {
   formatDecimal,
   renewalText,
 } from "./clients";
-import { addPeriod, formatDay, formatDayShort, todayInQuito } from "./days";
+import {
+  addPeriod,
+  formatDay,
+  formatDayShort,
+  nextPeriodEnd,
+  todayInQuito,
+} from "./days";
 import { periodBalance } from "./payments";
 import { formatCents, priceWithVatCents } from "./price";
 import { paymentTotalCents, renewalModeLabel } from "./purchases";
@@ -24,7 +30,7 @@ export const DUE_WINDOW_DAYS = 30;
  * so the session client and the plain REST call use the same strings.
  */
 export const CLIENT_SERVICES_SELECT =
-  "id, detail, status, cancelled_at, renews_every_value, renews_every_unit, service(name), client(id, name), client_service_period(id, sold_on, starts_on, ends_on, price_without_vat, vat_rate, cost_without_vat, written_off_on, created_at, client_payment(amount))";
+  "id, detail, status, auto_bill, cancelled_at, renews_every_value, renews_every_unit, service(name), client(id, name), client_service_period(id, sold_on, starts_on, ends_on, price_without_vat, vat_rate, cost_without_vat, written_off_on, created_at, client_payment(amount))";
 
 export const PURCHASES_SELECT =
   "id, concept, status, auto_renew, renews_every_value, renews_every_unit, client_service_id, provider(name), purchase_service(service(name)), purchase_payment(covers_from, covers_to, created_at, amount, vat_amount, isd_amount), license_assignment(email, client_service_id)";
@@ -35,6 +41,8 @@ export type ClientServiceRow = {
   id: string;
   detail: string | null;
   status: Status;
+  /** Its next periods are created on their own (E11-08). */
+  auto_bill: boolean;
   cancelled_at: string | null;
   renews_every_value: number | null;
   renews_every_unit: DurationUnit | null;
@@ -114,7 +122,11 @@ export function nextPeriod(
   service: Pick<ClientServiceRow, "renews_every_value" | "renews_every_unit">,
   current: Pick<
     Period,
-    "ends_on" | "price_without_vat" | "vat_rate" | "cost_without_vat"
+    | "starts_on"
+    | "ends_on"
+    | "price_without_vat"
+    | "vat_rate"
+    | "cost_without_vat"
   > | null,
   today: string,
 ): NextPeriod | null {
@@ -124,7 +136,13 @@ export function nextPeriod(
   return {
     sold_on: today,
     starts_on: startsOn,
-    ends_on: addPeriod(startsOn, value, unit),
+    ends_on: current.ends_on
+      ? nextPeriodEnd(
+          { starts_on: current.starts_on, ends_on: current.ends_on },
+          value,
+          unit,
+        )
+      : addPeriod(startsOn, value, unit),
     price_without_vat: current.price_without_vat,
     vat_rate: current.vat_rate,
     cost_without_vat: current.cost_without_vat,
@@ -144,7 +162,11 @@ export function renewalOf(
     /** Latest first: the first one is the current period. */
     client_service_period: readonly Pick<
       Period,
-      "ends_on" | "price_without_vat" | "vat_rate" | "cost_without_vat"
+      | "starts_on"
+      | "ends_on"
+      | "price_without_vat"
+      | "vat_rate"
+      | "cost_without_vat"
     >[];
   },
   today: string,
@@ -154,8 +176,46 @@ export function renewalOf(
     : null;
 }
 
+/** Unpaid periods after which a service stops charging on its own. */
+const MAX_UNPAID_PERIODS = 2;
+
+export type BillingPause = "unpaid" | "written_off";
+
+/**
+ * Why a service does not charge on its own although it is marked to (E11-08):
+ * two periods unpaid, or the last one marked as "no pagará". Null: it charges.
+ */
+export function billingPause(
+  periods: readonly (Pick<
+    Period,
+    "starts_on" | "price_without_vat" | "vat_rate" | "written_off_on"
+  > & { client_payment: readonly { amount: number }[] })[],
+): BillingPause | null {
+  const last = [...periods].sort((a, b) =>
+    b.starts_on.localeCompare(a.starts_on),
+  )[0];
+  if (last?.written_off_on) return "written_off";
+  const unpaid = periods.filter(
+    (period) =>
+      periodBalance({ ...period, payments: period.client_payment })
+        .balanceCents > 0,
+  );
+  return unpaid.length >= MAX_UNPAID_PERIODS ? "unpaid" : null;
+}
+
+/** Whether the next period of a service is created without anyone's help. */
+export function chargesItself(service: ClientServiceRow): boolean {
+  return (
+    service.status === "active" &&
+    service.auto_bill &&
+    service.renews_every_unit !== null &&
+    Boolean(currentPeriod(service)?.ends_on) &&
+    billingPause(service.client_service_period) === null
+  );
+}
+
 /** "Hosting, heladeria.test". */
-function serviceTitle(service: ClientServiceRow): string {
+export function serviceTitle(service: ClientServiceRow): string {
   return [service.service?.name, service.detail].filter(Boolean).join(", ");
 }
 
@@ -287,7 +347,8 @@ export function crossAlerts(
 /**
  * Everything due by today + 30 days, the expired first (RF-CRM-12, 15), with
  * the cross alerts. Cancelled services and purchases are left out; so are the
- * ones that never expire.
+ * ones that never expire and the ones that charge themselves (E11-08), which
+ * are in "Próximos cobros".
  */
 export function dueReport(
   services: readonly ClientServiceRow[],
@@ -302,6 +363,7 @@ export function dueReport(
       const current = currentPeriod(service);
       const expiresOn = current?.ends_on;
       if (service.status !== "active" || !current || !expiresOn) return [];
+      if (chargesItself(service)) return [];
       if (expiresOn > limit) return [];
       const due = expiry(expiresOn, today);
       return [
@@ -403,8 +465,11 @@ export function dueReportCsvRows(report: DueReport): string[][] {
 export function weeklyDigest(
   report: DueReport,
   siteUrl: string,
+  /** One line per automatic charge of the next 30 days (E11-08). */
+  charges: readonly string[] = [],
 ): { subject: string; text: string } | null {
-  const total = report.clients.length + report.purchases.length;
+  const total =
+    report.clients.length + report.purchases.length + charges.length;
   if (total === 0 && report.alerts.length === 0) return null;
 
   const section = (title: string, lines: string[]) =>
@@ -417,7 +482,7 @@ export function weeklyDigest(
         ];
 
   const text = [
-    "Hola. Esto vence en los próximos 30 días o ya venció.",
+    "Hola. Esto vence o se cobra en los próximos 30 días, o ya venció.",
     "",
     ...section(
       "Revisa antes de renovar",
@@ -430,6 +495,7 @@ export function weeklyDigest(
           `${row.client}: ${row.service}. ${row.expiry}. ${row.payment}.`,
       ),
     ),
+    ...section("Próximos cobros", [...charges]),
     ...section(
       "Tus proveedores",
       report.purchases.map(

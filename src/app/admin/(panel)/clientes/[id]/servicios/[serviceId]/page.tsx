@@ -25,7 +25,8 @@ import { formatDay, todayInQuito } from "@/lib/days";
 import { formatPostDate } from "@/lib/blog";
 import { PAYMENT_METHOD_LABELS } from "@/lib/payments";
 import { formatCents, formatPriceWithVat, toCents } from "@/lib/price";
-import { renewalOf } from "@/lib/renewals";
+import { PAUSE_LABELS } from "@/lib/auto-billing";
+import { billingPause, renewalOf } from "@/lib/renewals";
 import {
   type ClientServiceForAdmin,
   getClientServiceForAdmin,
@@ -128,6 +129,7 @@ export default async function ClientServicePage({
             },
           ]}
         />
+        <BillingText service={service} current={current} />
         {toPay && (
           <ActionForm
             action={markPaidTodayFromPage}
@@ -284,6 +286,41 @@ function ServiceIntro({
         service.cancelled_at &&
         ` Cancelado el ${formatPostDate(service.cancelled_at)}.`}
     </>
+  );
+}
+
+/** How the next period is charged (E11-08), or what stops it. */
+function BillingText({
+  service,
+  current,
+}: {
+  service: ClientServiceForAdmin;
+  current: Period | null;
+}) {
+  if (service.status !== "active" || !service.renews_every_unit) return null;
+  if (current && !current.ends_on) {
+    return (
+      <p>
+        <StatusText tone="alert">
+          Este servicio se renueva y su período no tiene fecha Hasta: no
+          aparecerá en Por vencer ni en Por cobrar. Ábrelo en el historial y
+          escríbela.
+        </StatusText>
+      </p>
+    );
+  }
+  if (!service.auto_bill) return null;
+  const pause = billingPause(service.client_service_period);
+  return (
+    <p>
+      {pause ? (
+        <StatusText tone="alert">
+          Cobro automático en pausa: {PAUSE_LABELS[pause].toLowerCase()}.
+        </StatusText>
+      ) : (
+        "Cobro automático."
+      )}
+    </p>
   );
 }
 

@@ -298,7 +298,8 @@ export function PurchasePaymentFields({
           defaultValue={defaults.quantity}
         />
       </div>
-      <div className="grid gap-4 md:grid-cols-4">
+      {/* Four columns only where the longest label fits on one line. */}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {money("amount", "Monto de la plataforma")}
         {money("vat_amount", "IVA pagado aquí")}
         {money(

@@ -418,6 +418,19 @@ const periodFields = {
 const datesInOrder = (period: { starts_on: string; ends_on: string | null }) =>
   period.ends_on === null || period.ends_on > period.starts_on;
 
+/** A one-off payment has no next period to charge (E11-08). */
+const withAutoBill = <
+  T extends { auto_bill: boolean; renews_every_unit: string | null },
+>(
+  form: T,
+): T => ({
+  ...form,
+  auto_bill: form.auto_bill && form.renews_every_unit !== null,
+});
+
+/** The issue of a service that renews and has no "Hasta". */
+export const MISSING_END = "missing_end";
+
 /** A service of a client with its first period (new client or "Agregar servicio"). */
 export const clientServiceForm = z
   .object({
@@ -427,11 +440,18 @@ export const clientServiceForm = z
     detail: optionalText(200),
     /** Not `notes`: the new client form also has the client's notes. */
     service_notes: optionalText(4000),
+    auto_bill: checkbox,
     ...renewalFields,
     ...periodFields,
   })
   .transform(withRenewal)
-  .refine(datesInOrder, { path: ["ends_on"] });
+  .transform(withAutoBill)
+  .refine(datesInOrder, { path: ["ends_on"] })
+  // Without it the service never shows up as due or charged.
+  .refine((form) => form.renews_every_unit === null || form.ends_on !== null, {
+    path: ["ends_on"],
+    message: MISSING_END,
+  });
 
 export const clientServiceUpdateForm = z
   .object({
@@ -439,9 +459,11 @@ export const clientServiceUpdateForm = z
     plan_id: optionalUuid,
     detail: optionalText(200),
     notes: optionalText(4000),
+    auto_bill: checkbox,
     ...renewalFields,
   })
-  .transform(withRenewal);
+  .transform(withRenewal)
+  .transform(withAutoBill);
 
 export const periodForm = z
   .object({ id: z.uuid(), ...periodFields })

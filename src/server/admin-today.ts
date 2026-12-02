@@ -3,7 +3,7 @@ import "server-only";
 import { dueThisWeek, owedByClient, TODAY_ROWS } from "@/lib/today";
 import { requireAdmin } from "@/server/auth";
 import { listReceivables } from "@/server/admin-clients";
-import { getDueReport } from "@/server/admin-renewals";
+import { getAutomaticCharges, getDueReport } from "@/server/admin-renewals";
 import { createSessionClient } from "@/server/supabase/session";
 
 /**
@@ -14,8 +14,9 @@ import { createSessionClient } from "@/server/supabase/session";
 export async function getTodayReport(today: string) {
   await requireAdmin();
   const supabase = await createSessionClient();
-  const [due, receivables, leads, proformas] = await Promise.all([
+  const [due, charges, receivables, leads, proformas] = await Promise.all([
     getDueReport(today),
+    getAutomaticCharges(today),
     listReceivables(today),
     supabase
       .from("lead")
@@ -37,6 +38,7 @@ export async function getTodayReport(today: string) {
 
   return {
     due: dueThisWeek(due.clients, today).slice(0, TODAY_ROWS),
+    paused: charges.paused,
     owedCents: receivables.totalCents,
     owed: owedByClient(receivables.rows).slice(0, TODAY_ROWS),
     leads: leads.data!,

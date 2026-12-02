@@ -4,6 +4,7 @@
  * imports and gets `fetch` injected (tests pass a fake one).
  */
 
+import { chargeLine, upcomingCharges } from "./auto-billing";
 import { todayInQuito } from "./days";
 import {
   CLIENT_SERVICES_SELECT,
@@ -51,10 +52,15 @@ export async function sendWeeklyDigest(
     read<ClientServiceRow>("client_service", CLIENT_SERVICES_SELECT),
     read<PurchaseRow>("purchase", PURCHASES_SELECT),
   ]);
-  const report = dueReport(services, purchases, todayInQuito(now));
+  const today = todayInQuito(now);
+  const report = dueReport(services, purchases, today);
+  const charges = upcomingCharges(services, today).map(chargeLine);
   const items =
-    report.alerts.length + report.clients.length + report.purchases.length;
-  const digest = weeklyDigest(report, env.siteUrl);
+    report.alerts.length +
+    report.clients.length +
+    report.purchases.length +
+    charges.length;
+  const digest = weeklyDigest(report, env.siteUrl, charges);
   if (!digest) return { sent: false, items };
 
   const response = await fetchImpl("https://api.resend.com/emails", {
