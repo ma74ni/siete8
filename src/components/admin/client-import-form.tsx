@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 
 import { Button } from "@/components/sitio/button";
 import type { ImportState } from "@/lib/client-import";
+import { decodeCsv } from "@/lib/csv";
 
 // Texts from docs/COPY.md §13 (Clientes: Importar).
 
@@ -37,7 +38,9 @@ export function ClientImportForm({
           onChange={async (event) => {
             const file = event.target.files?.[0];
             setFileName(file?.name ?? "");
-            setCsv(file ? await file.text() : "");
+            setCsv(
+              file ? decodeCsv(new Uint8Array(await file.arrayBuffer())) : "",
+            );
           }}
         />
         {fileName && <p className="text-small">{fileName}</p>}

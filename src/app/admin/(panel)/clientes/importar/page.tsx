@@ -33,7 +33,10 @@ export default async function ImportClientsPage() {
           La columna pagado es opcional: escribe sí si ya te pagaron ese período
           y se registra el total en la fecha de venta.
         </li>
-        <li>Guárdala como CSV y súbela.</li>
+        <li>
+          Guárdala como CSV y súbela (sirven &quot;CSV UTF-8&quot; y el
+          &quot;CSV&quot; normal de Excel).
+        </li>
       </ol>
       <p className="max-w-[68ch]">
         Si un RUC o cédula ya existe, sus servicios se agregan a ese cliente.

@@ -108,4 +108,36 @@ describe("decideAdminAccess", () => {
       decideAdminAccess({ ...login, search: "?next=https://evil.example" }),
     ).toEqual({ type: "redirect", to: "/admin" });
   });
+
+  it("lets anyone open the password recovery and its email link", () => {
+    for (const pathname of ["/admin/recuperar", "/admin/auth/confirmar"]) {
+      expect(decideAdminAccess({ ...base, pathname })).toEqual({
+        type: "allow",
+      });
+      expect(
+        decideAdminAccess({ ...base, pathname, isSignedIn: true }),
+      ).toEqual({ type: "allow" });
+    }
+  });
+
+  it("asks for a session to set a new password", () => {
+    const page = { ...base, pathname: "/admin/nueva-contrasena" };
+    expect(decideAdminAccess(page)).toEqual({
+      type: "redirect",
+      to: "/admin/login?next=%2Fadmin%2Fnueva-contrasena",
+    });
+    expect(
+      decideAdminAccess({ ...page, isSignedIn: true, isAdmin: true }),
+    ).toEqual({ type: "allow" });
+  });
+});
+
+describe("safeAdminPath and the recovery pages", () => {
+  it("never returns to the recovery pages after signing in", () => {
+    expect(safeAdminPath("/admin/recuperar")).toBe("/admin");
+    expect(safeAdminPath("/admin/auth/confirmar?code=x")).toBe("/admin");
+    expect(safeAdminPath("/admin/nueva-contrasena")).toBe(
+      "/admin/nueva-contrasena",
+    );
+  });
 });
