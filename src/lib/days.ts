@@ -47,6 +47,30 @@ export function addPeriod(
   return target.toISOString().slice(0, 10);
 }
 
+/**
+ * The end of the period after `current`, which starts when `current` ends. A
+ * period that a short month cut (31 Jan to 28 Feb) goes back to its day: the
+ * next one ends on 31 Mar, not 28 Mar.
+ */
+export function nextPeriodEnd(
+  current: { starts_on: string; ends_on: string },
+  value: number,
+  unit: DurationUnit,
+): string {
+  const end = addPeriod(current.ends_on, value, unit);
+  if (unit === "day") return end;
+  const dayOf = (day: string) => Number(day.slice(8));
+  const endsMonth = dayOf(addPeriod(current.ends_on, 1, "day")) === 1;
+  const wanted = endsMonth
+    ? Math.max(dayOf(current.starts_on), dayOf(current.ends_on))
+    : dayOf(current.ends_on);
+  const month = end.slice(0, 8);
+  const lastDay = dayOf(
+    addPeriod(addPeriod(`${month}01`, 1, "month"), -1, "day"),
+  );
+  return `${month}${String(Math.min(wanted, lastDay)).padStart(2, "0")}`;
+}
+
 /** "12 de octubre de 2026". */
 export function formatDay(day: string): string {
   return new Intl.DateTimeFormat("es-EC", {

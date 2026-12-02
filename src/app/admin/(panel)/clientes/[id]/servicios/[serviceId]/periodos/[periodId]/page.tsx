@@ -80,6 +80,7 @@ export default async function ClientServicePeriodPage({
           licensesCostCents={licensesCost}
           cancelHref={record}
           chargesVat={vat.charges}
+          renews={service.renews_every_unit !== null}
         />
         <Section title="Pagos">
           <PeriodPayments period={period} />
@@ -94,11 +95,14 @@ function PeriodForm({
   licensesCostCents,
   cancelHref,
   chargesVat,
+  renews,
 }: {
   period: Period;
   licensesCostCents: number | null;
   cancelHref: string;
   chargesVat: boolean;
+  /** Then it needs an end: without one it is never due (E11-08). */
+  renews: boolean;
 }) {
   const prefill =
     period.cost_without_vat === 0 && licensesCostCents !== null
@@ -133,8 +137,9 @@ function PeriodForm({
           name="ends_on"
           id="ends"
           type="date"
+          required={renews}
           defaultValue={period.ends_on ?? ""}
-          hint="Vacío: no vence."
+          hint={renews ? undefined : "Vacío: no vence."}
         />
       </div>
       <div className="flex flex-wrap items-start gap-4">

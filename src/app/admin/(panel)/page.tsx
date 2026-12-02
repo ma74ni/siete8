@@ -110,6 +110,34 @@ export default async function TodayPage() {
         </Link>
       </Section>
 
+      {today.paused.length > 0 && (
+        <Section title="Cobros en pausa">
+          <p className="max-w-[68ch]">
+            Estos servicios dejaron de cobrarse solos. Siguen cuando registras
+            el pago o quitas el “no pagará”; si el cliente ya no sigue, cancela
+            el servicio.
+          </p>
+          <DataTable
+            rows={today.paused}
+            rowKey={(row) => row.id}
+            label="Cobros en pausa"
+            minWidth="20rem"
+            empty="Ningún cobro en pausa."
+            columns={[
+              {
+                header: "Cliente",
+                rowHeader: true,
+                cell: (row) => (
+                  <ClientLink clientId={row.clientId} name={row.client} />
+                ),
+              },
+              { header: "Servicio", cell: (row) => row.service },
+              { header: "Motivo", cell: (row) => row.reason },
+            ]}
+          />
+        </Section>
+      )}
+
       <Section title="Leads sin contactar">
         <DataTable
           rows={today.leads}

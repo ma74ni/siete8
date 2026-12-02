@@ -20,6 +20,7 @@ const dueService: ClientServiceRow = {
   id: "cs1",
   detail: "heladeria.test",
   status: "active",
+  auto_bill: false,
   cancelled_at: null,
   renews_every_value: 1,
   renews_every_unit: "year",

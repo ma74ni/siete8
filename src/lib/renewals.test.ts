@@ -39,6 +39,7 @@ function service(overrides: Partial<ClientServiceRow> = {}): ClientServiceRow {
     id: "cs1",
     detail: "heladeria.test",
     status: "active",
+    auto_bill: false,
     cancelled_at: null,
     renews_every_value: 1,
     renews_every_unit: "year",
@@ -429,7 +430,7 @@ describe("weeklyDigest", () => {
     );
     expect(digest?.text).toBe(
       [
-        "Hola. Esto vence en los próximos 30 días o ya venció.",
+        "Hola. Esto vence o se cobra en los próximos 30 días, o ya venció.",
         "",
         "Revisa antes de renovar (1):",
         "- Dominio heladeria.test es de Heladería Polar, que te debe $20,69 de Hosting, heladeria.test.",

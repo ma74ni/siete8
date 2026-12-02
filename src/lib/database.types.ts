@@ -226,6 +226,7 @@ export type Database = {
       };
       client_service: {
         Row: {
+          auto_bill: boolean;
           cancelled_at: string | null;
           client_id: string;
           created_at: string;
@@ -242,6 +243,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          auto_bill?: boolean;
           cancelled_at?: string | null;
           client_id: string;
           created_at?: string;
@@ -257,6 +259,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          auto_bill?: boolean;
           cancelled_at?: string | null;
           client_id?: string;
           created_at?: string;
