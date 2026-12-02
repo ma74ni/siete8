@@ -8,6 +8,7 @@ import { Input, Select } from "@/components/form/controls";
 import { CheckboxField } from "@/components/form/checkbox-field";
 import { FormField } from "@/components/form/form-field";
 import {
+  AUTO_BILL_LABEL,
   type CatalogService,
   type DurationUnit,
   endsAfter,
@@ -19,9 +20,6 @@ import {
 import { currentVatRate, type VatSwitch } from "@/lib/site-settings";
 
 // Texts from docs/COPY.md §13 (Clientes: Servicio del cliente).
-
-export const AUTO_BILL_LABEL =
-  "Cobro automático: cada período se crea solo y aparece en Por cobrar";
 
 /** "Se renueva cada": a number and a unit, or a one-off payment. */
 export function RenewalInputs({

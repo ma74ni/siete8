@@ -52,6 +52,13 @@ export function endsAfter(start: string, renewal: RenewalInput): string {
     : "";
 }
 
+/**
+ * The checkbox of E11-08: a client component and a server page share its text
+ * from here, so the page does not import a constant from a client module.
+ */
+export const AUTO_BILL_LABEL =
+  "Cobro automático: cada período se crea solo y aparece en Por cobrar";
+
 export type Expiry =
   | { state: "none"; label: string }
   | { state: "expired" | "active"; label: string; day: string };

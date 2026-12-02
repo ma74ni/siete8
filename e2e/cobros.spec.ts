@@ -42,6 +42,10 @@ test("charges a monthly service on its own and stops at two unpaid", async ({
   await expect(historyRows(page)).toHaveCount(2);
   await expect(historyRows(page).first()).toContainText(formatDay(second));
   await expect(page.getByText(/^Cobro automático en pausa/)).toBeVisible();
+  await page.getByRole("link", { name: "Editar servicio" }).click();
+  await expect(
+    page.getByLabel(/^Cobro automático: cada período/),
+  ).toBeChecked();
 
   await page.goto("/admin");
   await expect(

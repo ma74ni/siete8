@@ -1,16 +1,14 @@
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/admin/action-form";
-import {
-  AUTO_BILL_LABEL,
-  RenewalInputs,
-} from "@/components/admin/client-service-fields";
+import { RenewalInputs } from "@/components/admin/client-service-fields";
 import { CheckboxField } from "@/components/form/checkbox-field";
 import { FormPage } from "@/components/admin/form-page";
 import { FormField } from "@/components/form/form-field";
 import { SelectField } from "@/components/form/select-field";
 import { isUuid } from "@/lib/admin-forms";
 import { adminPaths } from "@/lib/admin-paths";
+import { AUTO_BILL_LABEL } from "@/lib/clients";
 import { serviceTitle } from "@/lib/client-record";
 import {
   getClientCatalog,
