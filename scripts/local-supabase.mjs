@@ -15,7 +15,7 @@ export function isLocalUrl(url) {
   }
 }
 
-/** API URL and keys of the local Supabase; fails if it is not local. */
+/** API URL, keys and mail catcher of the local Supabase; fails if not local. */
 export function localSupabase() {
   let output;
   try {
@@ -45,5 +45,10 @@ export function localSupabase() {
       `Refusing to use ${url}: only the local Supabase is allowed.`,
     );
   }
-  return { url, secretKey, publishableKey };
+  // The local mail catcher, where the password recovery emails land.
+  const mailUrl = values.MAILPIT_URL ?? values.INBUCKET_URL;
+  if (mailUrl && !isLocalUrl(mailUrl)) {
+    throw new Error(`Refusing to use ${mailUrl}: only local mail is allowed.`);
+  }
+  return { url, secretKey, publishableKey, mailUrl };
 }

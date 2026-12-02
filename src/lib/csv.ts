@@ -1,6 +1,19 @@
 /** CSV as Excel reads and writes it in Spanish (E11-01). */
 
 /**
+ * The text of a CSV file as Excel saves it. "CSV UTF-8" is read as UTF-8;
+ * the plain "CSV" of Excel in Spanish is Windows-1252, which is not valid
+ * UTF-8, so its accents ("Heladería") would turn into "�" without this.
+ */
+export function decodeCsv(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+/**
  * Reads a CSV as Excel saves it: `;` (Spanish locale), `,` or tab as
  * separator, quoted fields, CRLF and the UTF-8 BOM.
  */

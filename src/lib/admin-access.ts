@@ -1,5 +1,14 @@
 export const ADMIN_HOME = "/admin";
 export const ADMIN_LOGIN = "/admin/login";
+/** "¿Olvidaste tu contraseña?": asks for the email of the account. */
+export const ADMIN_RECOVER = "/admin/recuperar";
+/** The link of the recovery email lands here and starts a session. */
+export const ADMIN_AUTH_CONFIRM = "/admin/auth/confirmar";
+/** Where the recovery session sets the new password. */
+export const ADMIN_NEW_PASSWORD = "/admin/nueva-contrasena";
+
+/** Pages a visitor without a session can open: they lead to one. */
+const PUBLIC_PATHS: readonly string[] = [ADMIN_RECOVER, ADMIN_AUTH_CONFIRM];
 /** Internal route rendered with a 403 status; its URL is never shown. */
 export const ADMIN_FORBIDDEN = "/admin/acceso-denegado";
 
@@ -19,7 +28,9 @@ export function safeAdminPath(value: unknown): string {
   if (url.origin !== "http://siete8.local") return ADMIN_HOME;
   // Checked again after `..` segments are resolved.
   if (!/^\/admin(\/|$)/.test(url.pathname)) return ADMIN_HOME;
-  if (url.pathname === ADMIN_LOGIN) return ADMIN_HOME;
+  if (url.pathname === ADMIN_LOGIN || PUBLIC_PATHS.includes(url.pathname)) {
+    return ADMIN_HOME;
+  }
   return `${url.pathname}${url.search}`;
 }
 
@@ -54,6 +65,8 @@ export function decideAdminAccess(input: {
     }
     return { type: "allow" };
   }
+
+  if (PUBLIC_PATHS.includes(pathname)) return { type: "allow" };
 
   if (!isSignedIn) {
     const next = safeAdminPath(`${pathname}${search}`);
