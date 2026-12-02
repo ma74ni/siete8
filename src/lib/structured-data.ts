@@ -4,7 +4,8 @@ import { type SiteSettings, toTel } from "@/lib/site-settings";
 
 /**
  * JSON-LD for search engines (RNF-05): the business, each service with its
- * plans as offers, and its questions. Prices go with VAT, like on the site.
+ * plans as offers, and its questions. Prices are the final totals shown
+ * on the site.
  */
 
 const ORG_ID = "#organizacion";

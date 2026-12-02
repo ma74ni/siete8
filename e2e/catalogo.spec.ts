@@ -15,7 +15,9 @@ test("adds a monthly plan that pre-fills a client's renewal", async ({
     .getByLabel("Servicio")
     .selectOption({ label: "Facturación electrónica" });
   await first.getByLabel("Plan").selectOption({ label: plan });
-  await expect(first.getByLabel("Precio sin IVA")).toHaveValue("12,00");
+  await expect(first.getByLabel("Precio", { exact: true })).toHaveValue(
+    "12,00",
+  );
   await expect(first.getByLabel("Unidad")).toHaveValue("month");
   await expect(first.getByLabel("Cantidad")).toHaveValue("1");
 });

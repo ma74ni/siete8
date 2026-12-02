@@ -15,7 +15,7 @@ import type { PlanRow } from "@/components/sitio/plan-table";
 import { Tabs } from "@/components/sitio/tabs";
 import { clientEnv } from "@/env/client";
 import { pageMetadata } from "@/lib/metadata";
-import { lowestPriceCents } from "@/lib/plans";
+import { lowestPriceCents, priceNotes } from "@/lib/plans";
 import { formatCents } from "@/lib/price";
 import {
   HOLDER_LABELS,
@@ -89,7 +89,7 @@ export default async function ServicePageRoute({
       />
     ),
     service.plans.length > 0 && (
-      <Plans key="plans" service={service} waMe={settings.whatsapp.waMe} />
+      <Plans key="plans" service={service} settings={settings} />
     ),
     requirementsByHolder(service.plans).length > 0 && (
       <Requirements key="requirements" service={service} />
@@ -153,6 +153,10 @@ function Hero({
   settings: SiteSettings;
 }) {
   const from = lowestPriceCents(service.plans);
+  const notes = priceNotes({
+    chargesVat: settings.vat.charges,
+    pricedPerYear: service.pricedPerYear,
+  });
   const hasPlans = service.plans.length > 0;
   const active = MOTIF_CATEGORIES.findIndex(
     (category) => category.slug === service.category.slug,
@@ -161,7 +165,10 @@ function Hero({
   const facts = [
     service.timeline && { label: "Plazo aproximado", value: service.timeline },
     from !== null
-      ? { label: "Precio", value: `Desde ${formatCents(from)}, incluye IVA` }
+      ? {
+          label: "Precio",
+          value: `Desde ${formatCents(from)}${notes.afterFrom}`,
+        }
       : service.priceNote && { label: "Precio", value: service.priceNote },
     { label: "Atención", value: hoursText(settings) },
   ].filter((fact): fact is { label: string; value: string } => Boolean(fact));
@@ -246,8 +253,19 @@ function Steps({ title, steps }: { title: string; steps: string[] }) {
   );
 }
 
-function Plans({ service, waMe }: { service: ServicePage; waMe: string }) {
+function Plans({
+  service,
+  settings,
+}: {
+  service: ServicePage;
+  settings: SiteSettings;
+}) {
   const isSignature = service.slug === "firma-electronica";
+  const waMe = settings.whatsapp.waMe;
+  const notes = priceNotes({
+    chargesVat: settings.vat.charges,
+    pricedPerYear: service.pricedPerYear,
+  });
 
   const rows = (holder: ServicePage["plans"][number]["holderType"]) =>
     service.plans
@@ -264,6 +282,7 @@ function Plans({ service, waMe }: { service: ServicePage; waMe: string }) {
                   validity: plan.name,
                   priceWithoutVat: plan.priceWithoutVat,
                   vatRate: plan.vatRate,
+                  chargesVat: settings.vat.charges,
                 })
               : serviceMessage(`${service.name} (${plan.name})`),
             waMe,
@@ -281,7 +300,7 @@ function Plans({ service, waMe }: { service: ServicePage; waMe: string }) {
           label={HOLDER_LABELS[holder]}
           plans={rows(holder)}
           recommendedLabel="recomendado para facturar"
-          vatNote="incluye IVA"
+          priceNote={notes.underPrice}
         />
       </div>
     );
@@ -293,7 +312,7 @@ function Plans({ service, waMe }: { service: ServicePage; waMe: string }) {
     <div id="planes" className="flex scroll-mt-4 flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h2>Planes</h2>
-        <p>Todos los precios incluyen IVA.</p>
+        <p>{notes.summary}</p>
       </div>
       {holders.length > 1 ? (
         <Tabs

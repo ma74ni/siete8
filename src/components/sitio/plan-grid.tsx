@@ -9,8 +9,8 @@ type PlanGridProps = {
   plans: PlanRow[];
   /** Shown under the recommended plan's name. */
   recommendedLabel?: string;
-  /** Shown under every price, e.g. "incluye IVA" (DESIGN §10). */
-  vatNote?: string;
+  /** Shown under every price, e.g. "por año" (DESIGN §10). */
+  priceNote?: string;
 };
 
 /**
@@ -22,7 +22,7 @@ export function PlanGrid({
   label,
   plans,
   recommendedLabel,
-  vatNote,
+  priceNote,
 }: PlanGridProps) {
   return (
     <ul
@@ -50,7 +50,7 @@ export function PlanGrid({
             <span className="text-h3 font-medium tabular-nums">
               {formatPriceWithVat(plan.priceWithoutVat, plan.vatRate)}
             </span>
-            {vatNote && <span className="text-small">{vatNote}</span>}
+            {priceNote && <span className="text-small">{priceNote}</span>}
           </p>
           <Button
             href={plan.action.href}

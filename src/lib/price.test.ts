@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatCents,
+  formatPercent,
   formatPriceWithVat,
   priceWithVatCents,
   toCents,
@@ -82,5 +83,13 @@ describe("withoutVatCents", () => {
 
   it("rejects an invalid rate", () => {
     expect(() => withoutVatCents(100, 1)).toThrow(RangeError);
+  });
+});
+
+describe("formatPercent", () => {
+  it("shows a rate as a percentage with a decimal comma", () => {
+    expect(formatPercent(0.15)).toBe("15");
+    expect(formatPercent(0.125)).toBe("12,5");
+    expect(formatPercent(0)).toBe("0");
   });
 });

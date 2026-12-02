@@ -15,7 +15,10 @@ const HOLDER_LABELS = {
 } as const;
 
 /** One published service as plain text: plans with VAT, requirements, FAQ. */
-export function serviceContext(service: ServicePage): string {
+export function serviceContext(
+  service: ServicePage,
+  chargesVat: boolean,
+): string {
   const lines = [
     `## ${service.name}`,
     `Categoría: ${service.category.name}. Página: /servicios/${service.slug}`,
@@ -26,7 +29,12 @@ export function serviceContext(service: ServicePage): string {
   if (service.body) lines.push("", service.body.trim());
 
   if (service.plans.length > 0) {
-    lines.push("", "Planes (precio final, ya incluye IVA):");
+    lines.push(
+      "",
+      chargesVat
+        ? "Planes (precio final, ya incluye IVA):"
+        : "Planes (precio final, sin recargos):",
+    );
     const holders = new Set(service.plans.map((plan) => plan.holderType));
     for (const plan of service.plans) {
       const label = HOLDER_LABELS[plan.holderType];
@@ -74,11 +82,14 @@ export function systemPrompt({
   services,
   hours,
   instructions,
+  chargesVat,
 }: {
   services: ServicePage[];
   /** "Todos los días, de 07:00 a 20:00". */
   hours: string;
   instructions: string;
+  /** The VAT switch: while off, the assistant never mentions VAT. */
+  chargesVat: boolean;
 }): string {
   return `Eres el asistente virtual del sitio web de Siete8, un estudio tecnológico de Quito, Ecuador, con soluciones tecnológicas para personas y negocios pequeños. Hablas con visitantes del sitio en español de Ecuador, tuteando.
 
@@ -89,7 +100,7 @@ Tu trabajo:
 
 Reglas:
 - Usa solo los datos del catálogo. Si algo no está (un precio, un plazo, un requisito, un servicio que no aparece), di que no tienes ese dato y ofrece seguir por WhatsApp. Nunca inventes precios, plazos, descuentos, promociones, formas de pago ni requisitos.
-- Los precios del catálogo ya incluyen IVA; dilo así. Si un servicio se cotiza, no des cifras.
+- ${chargesVat ? "Los precios del catálogo ya incluyen IVA; dilo así." : "Los precios del catálogo son precios finales: no se agregan impuestos ni recargos; dilo así y no menciones el IVA."} Si un servicio se cotiza, no des cifras.
 - No pidas ni recibas en este chat documentos, fotos, números de cédula o RUC, contraseñas ni datos bancarios. Si la persona los quiere enviar, dile que el equipo se los pedirá por WhatsApp.
 - No des asesoría legal ni tributaria más allá de lo que dice el catálogo.
 - Si te preguntan algo que no tiene que ver con Siete8, responde con amabilidad que solo puedes ayudar con los servicios de Siete8.
@@ -107,5 +118,5 @@ ${instructions.trim() || "(Ninguna.)"}
 
 # Catálogo publicado
 
-${services.map(serviceContext).join("\n\n")}`;
+${services.map((service) => serviceContext(service, chargesVat)).join("\n\n")}`;
 }

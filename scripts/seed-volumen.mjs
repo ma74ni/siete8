@@ -217,7 +217,7 @@ async function load() {
         unit,
         months: unit === "month" ? value : unit === "year" ? value * 12 : 1,
         price: plan ? Number(plan.price_without_vat) : between(80, 900),
-        rate: plan ? Number(plan.vat_rate) : 0.15,
+        rate: plan ? Number(plan.vat_rate) : 0,
         cancelled: random() < 0.1,
         // From long expired to just sold: some due soon, some overdue.
         start: day(-between(10, 540)),

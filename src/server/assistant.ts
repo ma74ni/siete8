@@ -348,6 +348,7 @@ export async function chat(
     services,
     hours: hoursText(settings),
     instructions: assistant.prompt,
+    chargesVat: settings.vat.charges,
   });
   const client = new Anthropic({ apiKey: serverEnv.ANTHROPIC_API_KEY });
 

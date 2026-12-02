@@ -64,7 +64,7 @@ select is(
 -- Seeded settings
 select set_eq(
   $$select key from public.site_settings where is_public$$,
-  array['whatsapp', 'social', 'contact', 'assistant_enabled'],
+  array['whatsapp', 'social', 'contact', 'assistant_enabled', 'vat'],
   'public settings are seeded'
 );
 

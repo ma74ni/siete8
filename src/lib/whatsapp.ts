@@ -46,7 +46,9 @@ export function signaturePlanMessage(plan: {
   validity: string;
   priceWithoutVat: number;
   vatRate: number;
+  /** The VAT switch: while off (RIMPE) the message never mentions VAT. */
+  chargesVat: boolean;
 }): string {
-  const price = formatPriceWithVat(plan.priceWithoutVat, plan.vatRate);
-  return `${INTRO} Quiero una firma electrónica de ${HOLDER_LABELS[plan.holder]} con vigencia de ${plan.validity} (${price} con IVA).`;
+  const price = `${formatPriceWithVat(plan.priceWithoutVat, plan.vatRate)}${plan.chargesVat ? " con IVA" : ""}`;
+  return `${INTRO} Quiero una firma electrónica de ${HOLDER_LABELS[plan.holder]} con vigencia de ${plan.validity} (${price}).`;
 }

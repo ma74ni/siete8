@@ -84,7 +84,7 @@ pnpm check:routes <url>  # códigos de respuesta de las rutas límite y del site
 - Todo el sitio está en español de Ecuador, con tuteo. El código, nombres de variables y commits van en inglés.
 
 **Datos y precios**
-- Los precios se guardan sin IVA (`price_without_vat`) junto con `vat_rate`. El sitio siempre muestra el total con IVA: `round(price * (1 + vat_rate), 2)`, con coma decimal (`$20,69`). El cálculo se hace en una sola función compartida, en centavos enteros, para evitar errores de coma flotante; ningún componente calcula el IVA por su cuenta.
+- Los precios se guardan en `price_without_vat` junto con `vat_rate`. El sitio siempre muestra el total `round(price * (1 + vat_rate), 2)`, con coma decimal (`$20,69`). Siete8 es contribuyente RIMPE y no cobra IVA: el interruptor "Cobro IVA" de Configuración (`site_settings` `vat`) está apagado, todas las tasas son 0 y el sitio, los mensajes de WhatsApp y el asistente nunca dicen "IVA", "con IVA" ni "incluye IVA". Encenderlo (función `set_vat`) pone su tasa en todos los planes, así que los precios suben con el IVA; ventas y proformas conservan la tasa con que se hicieron. Las notas de precio salen de `priceNotes` (`@/lib/plans`) y la tasa de lo nuevo, de `currentVatRate` (`@/lib/site-settings`). El cálculo se hace en una sola función compartida, en centavos enteros, para evitar errores de coma flotante; ningún componente calcula el IVA por su cuenta.
 - El sitio y cualquier formulario nunca piden ni guardan documentos de identidad. Esos se envían por WhatsApp.
 - Un lead no se guarda sin consentimiento (`consent_at`).
 
@@ -121,7 +121,7 @@ El detalle de cada área vive en `.claude/rules/` y se carga solo cuando se trab
 src/
   app/           Rutas (App Router). Sitio público en el grupo (sitio), panel en admin/, API en api/.
   components/    form/ (controles de formulario, compartidos), sitio/ (sitio público), admin/ (panel).
-  lib/           Utilidades puras sin acceso a datos: precios con IVA, formatos, slugs.
+  lib/           Utilidades puras sin acceso a datos: precios, formatos, slugs.
   server/        Código solo de servidor: acceso a datos, Server Actions, integraciones. Cada archivo importa "server-only".
   env/           Variables de entorno validadas.
 supabase/        config.toml, migrations/ y seed.sql (Supabase CLI).

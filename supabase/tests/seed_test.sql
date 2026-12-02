@@ -19,14 +19,15 @@ select is(
   'own_product', 'invoicing is an own product'
 );
 
--- Signature plans: 7 natural + 5 legal entity, all visible at 15 % VAT
+-- Signature plans: 7 natural + 5 legal entity, all visible, final prices
+-- (RIMPE: no VAT)
 select is(
   (select count(*) from public.plan p join public.service s on s.id = p.service_id
-   where s.slug = 'firma-electronica' and p.visible and p.vat_rate = 0.15)::int,
-  12, '12 visible signature plans at 15 % VAT'
+   where s.slug = 'firma-electronica' and p.visible and p.vat_rate = 0)::int,
+  12, '12 visible signature plans without VAT'
 );
 
--- Totals with VAT match docs/COPY.md (prices of October 2026)
+-- Totals match docs/COPY.md (prices of October 2026)
 select set_eq(
   $$select p.holder_type::text, p.name, round(p.price_without_vat * (1 + p.vat_rate), 2)
     from public.plan p join public.service s on s.id = p.service_id
@@ -37,7 +38,7 @@ select set_eq(
     ('natural', '4 años', 52.89), ('natural', '5 años', 62.09),
     ('legal_entity', '1 año', 20.69), ('legal_entity', '2 años', 31.04), ('legal_entity', '3 años', 42.54),
     ('legal_entity', '4 años', 52.89), ('legal_entity', '5 años', 62.09)$$,
-  'signature totals with VAT match docs/COPY.md'
+  'signature totals match docs/COPY.md'
 );
 
 -- Requirements: 7 per natural plan, 6 per legal entity plan

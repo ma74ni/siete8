@@ -2,12 +2,12 @@ import { z } from "zod";
 
 import {
   EMAIL,
-  isDay,
   normalizePhone,
   normalizeTaxId,
   PHONE,
   TAX_ID,
-} from "@/lib/clients";
+} from "@/lib/client-contact";
+import { isDay } from "@/lib/days";
 
 /**
  * Schemas of the panel forms (E4-02, E4-03). They parse `FormData` values
@@ -381,8 +381,8 @@ export const planForm = z
     name: requiredText(60),
     detail: optionalText(200),
     holder_type: holderType,
+    /** The VAT rate is not typed: every plan follows the VAT switch. */
     price_without_vat: money,
-    vat_rate: vatPercent,
     visible: checkbox,
     recommended: checkbox,
     sort_order: order,

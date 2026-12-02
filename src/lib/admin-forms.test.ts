@@ -116,18 +116,16 @@ describe("planForm", () => {
     name: " 1 año ",
     holder_type: "natural",
     price_without_vat: "17,99",
-    vat_rate: "15",
     sort_order: "3",
   };
 
-  it("parses browser values: checkboxes, VAT percent and order", () => {
+  it("parses browser values: checkboxes, price and order", () => {
     expect(planForm.parse({ ...plan, recommended: "on" })).toEqual({
       service_id: serviceId,
       name: "1 año",
       detail: null,
       holder_type: "natural",
       price_without_vat: 17.99,
-      vat_rate: 0.15,
       visible: false,
       recommended: true,
       sort_order: 3,
@@ -183,9 +181,9 @@ describe("planForm", () => {
     expect(planForm.safeParse({ ...plan, holder_type: "x" }).success).toBe(
       false,
     );
-    expect(planForm.safeParse({ ...plan, vat_rate: "150" }).success).toBe(
-      false,
-    );
+    expect(
+      planForm.safeParse({ ...plan, price_without_vat: "abc" }).success,
+    ).toBe(false);
   });
 });
 

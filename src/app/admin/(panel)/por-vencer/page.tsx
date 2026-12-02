@@ -5,9 +5,11 @@ import { Section } from "@/components/admin/fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { RenewForm } from "@/components/admin/renew-form";
 import { StatusText } from "@/components/admin/status-text";
-import { todayInQuito } from "@/lib/clients";
+import { adminPaths } from "@/lib/admin-paths";
+import { todayInQuito } from "@/lib/days";
 import { formatCents } from "@/lib/price";
 import { getDueReport } from "@/server/admin-renewals";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13.
 
@@ -17,7 +19,10 @@ import { getDueReport } from "@/server/admin-renewals";
  */
 export default async function DuePage() {
   const today = todayInQuito();
-  const { alerts, clients, purchases } = await getDueReport(today);
+  const [{ alerts, clients, purchases }, { vat }] = await Promise.all([
+    getDueReport(today),
+    getSiteSettings(),
+  ]);
 
   return (
     <div className="flex max-w-[72rem] flex-col gap-8">
@@ -63,7 +68,9 @@ export default async function DuePage() {
           empty="Ningún servicio de tus clientes vence en los próximos 30 días."
           // "Renovar" opens under its service, as wide as the screen.
           details={(row) =>
-            row.next ? <RenewForm serviceId={row.id} next={row.next} /> : null
+            row.next ? (
+              <RenewForm serviceId={row.id} next={row.next} vat={vat} />
+            ) : null
           }
           columns={[
             {
@@ -71,9 +78,7 @@ export default async function DuePage() {
               rowHeader: true,
               cell: (row) =>
                 row.clientId ? (
-                  <Link
-                    href={`/admin/clientes/${row.clientId}#servicio-${row.id}`}
-                  >
+                  <Link href={adminPaths.clientService(row.clientId, row.id)}>
                     {row.client}
                   </Link>
                 ) : (
@@ -91,7 +96,7 @@ export default async function DuePage() {
             },
             { header: "Pago", cell: (row) => row.payment },
             {
-              header: "Precio con IVA",
+              header: "Precio",
               cell: (row) => formatCents(row.priceWithVatCents),
               numeric: true,
             },

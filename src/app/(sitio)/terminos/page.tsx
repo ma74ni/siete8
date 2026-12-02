@@ -25,7 +25,11 @@ function sections(settings: SiteSettings) {
     },
     {
       heading: "Precios",
-      body: "Los precios están en dólares de los Estados Unidos e incluyen IVA. Pueden cambiar sin aviso previo; se respeta el precio publicado al momento de tu solicitud.",
+      body: `Los precios están en dólares de los Estados Unidos. ${
+        settings.vat.charges
+          ? "Los precios publicados incluyen IVA."
+          : "Los valores publicados son precios finales. No se agregan impuestos adicionales."
+      } Pueden cambiar sin aviso previo; se respeta el precio publicado al momento de tu solicitud.`,
     },
     {
       heading: "Firma electrónica",

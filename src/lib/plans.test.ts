@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { featuredPlans, lowestPriceCents, type PlanSummary } from "./plans";
+import {
+  featuredPlans,
+  isPricedPerYear,
+  priceNotes,
+  lowestPriceCents,
+  type PlanSummary,
+} from "./plans";
 
 // Seeded natural-person signature plans (supabase/seed.sql).
 const natural: PlanSummary[] = [
@@ -76,5 +82,60 @@ describe("lowestPriceCents", () => {
 
   it("returns null without plans", () => {
     expect(lowestPriceCents([])).toBeNull();
+  });
+});
+
+describe("isPricedPerYear", () => {
+  const yearly = { durationValue: 1, durationUnit: "year" } as const;
+
+  it("is true when every plan lasts one year (hosting, email)", () => {
+    expect(isPricedPerYear([yearly, yearly])).toBe(true);
+  });
+
+  it("is false when a plan lasts days or several years (signature)", () => {
+    expect(
+      isPricedPerYear([yearly, { durationValue: 7, durationUnit: "day" }]),
+    ).toBe(false);
+    expect(
+      isPricedPerYear([yearly, { durationValue: 2, durationUnit: "year" }]),
+    ).toBe(false);
+  });
+
+  it("is false for a plan without a duration", () => {
+    expect(isPricedPerYear([{ durationValue: null, durationUnit: null }])).toBe(
+      false,
+    );
+  });
+
+  it("is false when there are no plans", () => {
+    expect(isPricedPerYear([])).toBe(false);
+  });
+});
+
+describe("priceNotes", () => {
+  it("never mentions VAT while it is not charged", () => {
+    expect(priceNotes({ chargesVat: false, pricedPerYear: true })).toEqual({
+      summary: "Precios finales por año, sin recargos.",
+      underPrice: "por año",
+      afterFrom: " por año",
+    });
+    expect(priceNotes({ chargesVat: false, pricedPerYear: false })).toEqual({
+      summary: "Precios finales, sin recargos.",
+      underPrice: undefined,
+      afterFrom: "",
+    });
+  });
+
+  it("says the prices include VAT when it is charged", () => {
+    expect(priceNotes({ chargesVat: true, pricedPerYear: true })).toEqual({
+      summary: "Todos los precios incluyen IVA.",
+      underPrice: "por año, incluye IVA",
+      afterFrom: " por año, incluye IVA",
+    });
+    expect(priceNotes({ chargesVat: true, pricedPerYear: false })).toEqual({
+      summary: "Todos los precios incluyen IVA.",
+      underPrice: "incluye IVA",
+      afterFrom: ", incluye IVA",
+    });
   });
 });

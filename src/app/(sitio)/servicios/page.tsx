@@ -13,7 +13,7 @@ import { pageMetadata } from "@/lib/metadata";
 const title =
   "Servicios: sitios web, hosting, firma electrónica y más | Siete8";
 const description =
-  "Sitios web, hosting, correo corporativo, dominios, firma electrónica, desarrollo a medida y soporte técnico en Quito. Precios con IVA y atención por WhatsApp.";
+  "Sitios web, hosting, correo corporativo, dominios, firma electrónica, desarrollo a medida y soporte técnico en Quito. Precios finales y atención por WhatsApp.";
 
 export const metadata: Metadata = pageMetadata({
   title,

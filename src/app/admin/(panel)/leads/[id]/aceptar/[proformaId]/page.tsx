@@ -5,12 +5,13 @@ import { ClientFields } from "@/components/admin/client-fields";
 import { ClientServiceFields } from "@/components/admin/client-service-fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { isUuid } from "@/lib/admin-forms";
-import { todayInQuito } from "@/lib/clients";
+import { todayInQuito } from "@/lib/days";
 import { PROFORMA_STATUS_LABELS } from "@/lib/lead-status";
 import { formatPriceWithVat } from "@/lib/price";
 import { getClientCatalog } from "@/server/admin-clients";
 import { acceptProforma } from "@/server/admin-clients-actions";
 import { getLeadForAdmin } from "@/server/admin-leads";
+import { getSiteSettings } from "@/server/site-settings";
 
 // Texts from docs/COPY.md §13 (Leads: Aceptar proforma).
 
@@ -24,9 +25,10 @@ export default async function AcceptProformaPage({
 }: PageProps<"/admin/leads/[id]/aceptar/[proformaId]">) {
   const { id, proformaId } = await params;
   if (!isUuid(id) || !isUuid(proformaId)) notFound();
-  const [lead, catalog] = await Promise.all([
+  const [lead, catalog, { vat }] = await Promise.all([
     getLeadForAdmin(id),
     getClientCatalog(),
+    getSiteSettings(),
   ]);
   const proforma = lead?.proforma.find(
     (candidate) => candidate.id === proformaId,
@@ -92,6 +94,7 @@ export default async function AcceptProformaPage({
             <h2 className="text-h3">Servicio del cliente</h2>
             <ClientServiceFields
               catalog={catalog}
+              vat={vat}
               today={todayInQuito()}
               preset={proforma}
             />
