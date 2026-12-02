@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 
 import { adminPaths } from "@/lib/admin-paths";
-import type { clientServiceForm, FormState } from "@/lib/admin-forms";
+import {
+  type clientServiceForm,
+  type FormState,
+  MISSING_END,
+} from "@/lib/admin-forms";
 import type { ImportClient, ImportService } from "@/lib/client-import";
 import type { Json } from "@/lib/database.types";
 import { INVALID } from "@/server/admin-action-helpers";
@@ -18,6 +22,21 @@ export const DUPLICATE_TAX_ID: FormState = {
   message: "Ya hay un cliente con ese RUC o cédula.",
 };
 
+export const NEEDS_END: FormState = {
+  status: "error",
+  message: "Este servicio se renueva: escribe la fecha Hasta.",
+};
+
+export const DUPLICATE_START: FormState = {
+  status: "error",
+  message: "Ya hay un período que empieza ese día.",
+};
+
+/** The database's unique violation: here, a period with the same start. */
+export function isDuplicate(error: { code: string } | null): boolean {
+  return error?.code === "23505";
+}
+
 /** The message of the first field that failed, or the generic one. */
 export function invalid(error: z.ZodError): FormState {
   const fields = error.issues.map((issue) => issue.path[0]);
@@ -26,6 +45,9 @@ export function invalid(error: z.ZodError): FormState {
       status: "error",
       message: "El RUC tiene 13 dígitos y la cédula 10.",
     };
+  }
+  if (error.issues.some((issue) => issue.message === MISSING_END)) {
+    return NEEDS_END;
   }
   if (fields.includes("ends_on")) {
     return {
@@ -51,6 +73,7 @@ export function toImportService(
     detail: form.detail,
     renews_every_value: form.renews_every_value,
     renews_every_unit: form.renews_every_unit,
+    auto_bill: form.auto_bill,
     notes: form.service_notes,
     period: {
       sold_on: form.sold_on,

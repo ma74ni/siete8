@@ -6,10 +6,11 @@ import { DataTable } from "@/components/admin/data-table";
 import { Section } from "@/components/admin/fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { FormField } from "@/components/form/form-field";
-import { formatDayShort, todayInQuito } from "@/lib/days";
+import { formatDay, formatDayShort, todayInQuito } from "@/lib/days";
 import { ageLabel } from "@/lib/payments";
 import { formatCents } from "@/lib/price";
 import { listReceivables } from "@/server/admin-clients";
+import { getAutomaticCharges } from "@/server/admin-renewals";
 import {
   markPaidBefore,
   markPaidToday,
@@ -20,7 +21,10 @@ import {
 /** What clients owe, oldest sale first (E11-02, RF-CRM-11). */
 export default async function ReceivablesPage() {
   const today = todayInQuito();
-  const { rows, totalCents } = await listReceivables(today);
+  const [{ rows, totalCents }, { upcoming }] = await Promise.all([
+    listReceivables(today),
+    getAutomaticCharges(today),
+  ]);
 
   return (
     <div className="flex max-w-[72rem] flex-col gap-8">
@@ -108,6 +112,41 @@ export default async function ReceivablesPage() {
           },
         ]}
       />
+
+      <Section title="Próximos cobros">
+        <p className="max-w-[68ch]">
+          Los cobros automáticos de los próximos 30 días. Todavía no son deuda:
+          cada uno pasa a la lista de arriba en su fecha.
+        </p>
+        <DataTable
+          rows={upcoming}
+          rowKey={(row) => row.key}
+          label="Próximos cobros"
+          empty="No hay cobros automáticos en los próximos 30 días."
+          minWidth="28rem"
+          columns={[
+            {
+              header: "Cliente",
+              rowHeader: true,
+              cell: (row) =>
+                row.clientId ? (
+                  <Link href={`/admin/clientes/${row.clientId}`}>
+                    {row.client}
+                  </Link>
+                ) : (
+                  "—"
+                ),
+            },
+            { header: "Servicio", cell: (row) => row.service },
+            { header: "Fecha", cell: (row) => formatDay(row.day) },
+            {
+              header: "Monto",
+              numeric: true,
+              cell: (row) => formatCents(row.totalCents),
+            },
+          ]}
+        />
+      </Section>
 
       <Section title="Marcar como pagados los períodos anteriores">
         <p className="max-w-[68ch]">

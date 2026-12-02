@@ -7,6 +7,7 @@ import {
   holderNoteForm,
   imageFile,
   linkButtonForm,
+  MISSING_END,
   money,
   planForm,
   leadAdminForm,
@@ -344,8 +345,37 @@ describe("clientServiceForm", () => {
 
   it("renews every 1 unit when only the unit is chosen", () => {
     expect(
-      clientServiceForm.parse({ ...service, renews_every_unit: "month" }),
+      clientServiceForm.parse({
+        ...service,
+        renews_every_unit: "month",
+        ends_on: "2026-11-01",
+      }),
     ).toMatchObject({ renews_every_value: 1, renews_every_unit: "month" });
+  });
+
+  it("asks for the end date when the service renews", () => {
+    const result = clientServiceForm.safeParse({
+      ...service,
+      renews_every_unit: "month",
+    });
+    expect(result.error?.issues[0]).toMatchObject({
+      path: ["ends_on"],
+      message: MISSING_END,
+    });
+  });
+
+  it("charges on its own only when it renews", () => {
+    const marked = { ...service, auto_bill: "on" };
+    expect(clientServiceForm.parse(marked).auto_bill).toBe(false);
+    const monthly = {
+      ...marked,
+      renews_every_unit: "month",
+      ends_on: "2026-11-01",
+    };
+    expect(clientServiceForm.parse(monthly).auto_bill).toBe(true);
+    expect(
+      clientServiceForm.parse({ ...monthly, auto_bill: undefined }).auto_bill,
+    ).toBe(false);
   });
 
   it("rejects a period that ends before it starts", () => {

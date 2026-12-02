@@ -1,7 +1,11 @@
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/admin/action-form";
-import { RenewalInputs } from "@/components/admin/client-service-fields";
+import {
+  AUTO_BILL_LABEL,
+  RenewalInputs,
+} from "@/components/admin/client-service-fields";
+import { CheckboxField } from "@/components/form/checkbox-field";
 import { FormPage } from "@/components/admin/form-page";
 import { FormField } from "@/components/form/form-field";
 import { SelectField } from "@/components/form/select-field";
@@ -75,6 +79,12 @@ export default async function EditClientServicePage({
             value: String(service.renews_every_value ?? ""),
             unit: service.renews_every_unit ?? "",
           }}
+        />
+        <CheckboxField
+          id="auto-bill"
+          name="auto_bill"
+          label={AUTO_BILL_LABEL}
+          defaultChecked={service.auto_bill}
         />
         <FormField
           label="Notas"

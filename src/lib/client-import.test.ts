@@ -95,6 +95,7 @@ describe("buildImport", () => {
       detail: null,
       renews_every_value: 1,
       renews_every_unit: "year",
+      auto_bill: false,
       period: {
         sold_on: "2026-10-01",
         starts_on: "2026-10-01",

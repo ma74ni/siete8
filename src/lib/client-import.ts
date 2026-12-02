@@ -89,6 +89,7 @@ export type ImportService = {
   detail: string | null;
   renews_every_value: number | null;
   renews_every_unit: DurationUnit | null;
+  auto_bill: boolean;
   notes?: string | null;
   period: ImportPeriod;
 };
@@ -327,6 +328,8 @@ function parseServiceCells(
     detail: cell("detalle") || null,
     renews_every_value: renewal?.value ?? null,
     renews_every_unit: renewal?.unit ?? null,
+    // What is charged by the month starts charging on its own (E11-08).
+    auto_bill: renewal?.unit === "month",
     period: {
       sold_on: soldOn,
       starts_on: startsOn,
