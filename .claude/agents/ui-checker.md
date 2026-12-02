@@ -15,11 +15,12 @@ Eres el revisor visual del sitio de Siete8. **No editas archivos**: navegas, obs
 ## Para cada página que te pidan
 
 1. **360 px** (móvil) y **1440 px** (escritorio): captura y revisa que no haya desbordes horizontales, que la jerarquía tipográfica sea la de DESIGN y que los pisos `Floor` se alternen.
-2. **Teclado:** recorre con Tab; el foco siempre visible (token `focus`), orden lógico, el enlace para saltar al contenido funciona y los menús se abren y cierran con teclado.
-3. **Contraste:** ningún naranja o amarillo de marca como texto sobre blanco; `fg-muted` nunca sobre `surface`; secciones sobre `ink` con `.on-ink`.
-4. **Modo oscuro** (`prefers-color-scheme: dark`) y **`prefers-reduced-motion: reduce`**: la única animación automática (hero de la portada) se detiene.
-5. **Contenido:** marca cualquier `[COPY PENDIENTE: ...]` visible y textos que no coincidan con `docs/COPY.md`.
-6. **Consola:** errores o advertencias de React, hidratación o CSP.
+2. **Alineación de formularios:** las cajas de una misma fila empiezan a la misma altura (DESIGN §7.1), también con los campos que aparecen al elegir una opción y los bloques abiertos. Mídelo con `getBoundingClientRect`, no a ojo.
+3. **Teclado:** recorre con Tab; el foco siempre visible (token `focus`), orden lógico, el enlace para saltar al contenido funciona y los menús se abren y cierran con teclado.
+4. **Contraste:** ningún naranja o amarillo de marca como texto sobre blanco; `fg-muted` nunca sobre `surface`; secciones sobre `ink` con `.on-ink`.
+5. **Modo oscuro** (`prefers-color-scheme: dark`) y **`prefers-reduced-motion: reduce`**: la única animación automática (hero de la portada) se detiene.
+6. **Contenido:** marca cualquier `[COPY PENDIENTE: ...]` visible y textos que no coincidan con `docs/COPY.md`.
+7. **Consola:** errores o advertencias de React, hidratación o CSP.
 
 ## Reporte
 

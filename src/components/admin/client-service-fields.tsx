@@ -296,7 +296,7 @@ export function ClientServiceFields({
             />
           </div>
           {/* Remounts with the plan's values when the plan changes. */}
-          <div key={planId} className="flex flex-wrap items-end gap-4">
+          <div key={planId} className="flex flex-wrap items-start gap-4">
             <PriceField
               idPrefix={idPrefix}
               price={offered?.price_without_vat ?? plan?.price_without_vat ?? 0}
