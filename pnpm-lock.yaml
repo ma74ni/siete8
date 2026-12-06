@@ -46,8 +46,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@netlify/plugin-nextjs':
-        specifier: ^5.16.6
-        version: 5.16.6
+        specifier: ^5.16.10
+        version: 5.16.10
       '@playwright/test':
         specifier: ^1.64.1
         version: 1.64.1
@@ -440,8 +440,8 @@ packages:
       '@emnapi/core': ^1.7.1 || ^2.0.0-alpha.4
       '@emnapi/runtime': ^1.7.1 || ^2.0.0-alpha.4
 
-  '@netlify/plugin-nextjs@5.16.6':
-    resolution: {integrity: sha512-BXy5WhogsaQOKz+C+KMlWrQupdGkV1a6TmJ6RLF6RwUMz6Oi419RejMD8yB8ttBKqImQDkOE4MmNLx3uEEKxPw==}
+  '@netlify/plugin-nextjs@5.16.10':
+    resolution: {integrity: sha512-PdOeYbnDjzI3k7sotYf2vkYQpqvvZEWUyCkIIuozrzsn8e+f/+uu0zQXmXb00viZ0bsw2TmCVTpP6k3Cqt+xtQ==}
     engines: {node: '>=18.0.0'}
 
   '@next/env@16.4.5':
@@ -3003,9 +3003,6 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
 
-  tailwindcss@4.3.3:
-    resolution: {integrity: sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ==}
-
   tailwindcss@4.3.4:
     resolution: {integrity: sha512-PCJZTFFdG+sL3gvnP1Do9o6GbkvH2q0p04xSs3f7cSvmAeK+sttG+/7ncK1fdRwKFfC7n+wDDJaOMBSefkI9ow==}
 
@@ -3625,7 +3622,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@netlify/plugin-nextjs@5.16.6': {}
+  '@netlify/plugin-nextjs@5.16.10': {}
 
   '@next/env@16.4.5': {}
 
@@ -6469,8 +6466,6 @@ snapshots:
       has-flag: 4.0.0
 
   supports-preserve-symlinks-flag@1.0.0: {}
-
-  tailwindcss@4.3.3: {}
 
   tailwindcss@4.3.4: {}
 
